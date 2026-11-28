@@ -551,6 +551,8 @@ must be isolated from a potentially hostile kernel-level workload.
   separate complain-mode profiles. Selected profiles explicitly deny direct
   access to developer credentials; editor and VM-management profiles remain
   observational pending workstation runtime review.
+- Firejail is enabled for explicit per-command sandboxing. No applications are
+  automatically wrapped; the user chooses which processes to launch through it.
 - USBGuard runs with a default-allow policy. It preserves devices already
   connected at daemon startup, evaluates newly inserted devices against its
   rule file, and allows unmatched devices. It is an audit/selective-control
@@ -653,6 +655,38 @@ though it allows other home-directory files. Do not add exceptions for those
 paths just to silence denials; review the affected command and adjust only
 when access is genuinely required. `killUnconfinedConfinables` remains
 disabled so profile changes do not terminate already-running desktop processes.
+
+### Firejail
+
+Firejail is enabled with the NixOS option
+`programs.firejail.enable = true` in `modules/nixos/security.nix`.
+This installs the `firejail` command and NixOS's root-owned setuid launcher.
+The NixOS option is disabled by default upstream; this workstation explicitly
+enables it.
+
+No `programs.firejail.wrappedBinaries` are configured. Existing applications
+are not silently redirected through Firejail: launch only the applications
+you choose through the sandbox. For an AppImage:
+
+~~~sh
+chmod +x ./application.AppImage
+firejail --appimage --private --net=none ./application.AppImage
+~~~
+
+`--appimage` enables Firejail's AppImage handling, including
+`no_new_privs` and a default capability filter when started as a regular
+user. `--private` gives the process a temporary private home directory;
+data written there is not retained in the normal home directory.
+`--net=none` disables network access. Remove that option only when the
+application genuinely needs networking. Do not run Firejail or the AppImage
+with `sudo`.
+
+Firejail adds Linux namespace and syscall/capability restrictions, but it is
+not a virtual machine or a guarantee that an application cannot interact with
+the logged-in desktop session. Graphical applications may need access to
+Wayland/X11, portals, or session D-Bus; grant only the integration required
+for the workflow. Review the application's provenance before running it:
+sandboxing is defence in depth, not a reason to trust an unknown binary.
 
 ### USBGuard
 
