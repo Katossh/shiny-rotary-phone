@@ -1,6 +1,10 @@
 { config, ... }:
 
 {
+  # Install Firejail for explicit, per-command sandboxing. Applications are
+  # deliberately not wrapped globally; opt in when launching an application.
+  programs.firejail.enable = true;
+
   security = {
     polkit.enable = true;
     protectKernelImage = true;
