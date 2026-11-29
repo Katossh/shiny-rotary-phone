@@ -30,11 +30,5 @@
     ],
     "enabled": true,
     "remarks": "Russian IP addresses → direct"
-  },
-  {
-    "outboundTag": "proxy",
-    "enabled": true,
-    "remarks": "Everything else → proxy",
-    "network": "tcp,udp"
   }
 ]
