@@ -100,7 +100,7 @@ these ordered rules:
 2. Private domains (`geosite:private`) go direct.
 3. Russian domains (`geosite:category-ru`) go direct.
 4. Russian destination IPs (`geoip:ru`) go direct.
-5. Every remaining TCP/UDP connection goes through `proxy`.
+Unmatched traffic uses Xray's first outbound, which is the `proxy` outbound in this generated configuration. No catch-all rule is needed.
 
 The domain rule is intentional: a Russian domain hosted on a foreign CDN can
 still use the direct connection. GeoIP rules are also used for non-Russian
@@ -121,7 +121,7 @@ In v2rayN:
    for example `Russia direct, rest proxy`.
 2. Open that profile's rule editor and choose **Import Rules From Clipboard**.
 3. Confirm **No / Replace**. This replaces the rules in the newly created
-   profile with the five rules above; it does not change other profiles.
+   profile with the four rules above; it does not change other profiles.
 4. Set **Domain strategy** to `IPOnDemand`, save the profile, then select it
    as the active routing profile.
 
@@ -129,6 +129,12 @@ The helper only copies the file. It deliberately does not edit v2rayN's
 SQLite-backed profile database or silently replace the currently active
 profile. Re-run the command and repeat the import after intentionally changing
 the declarative rules file.
+
+Do not add an unconditional catch-all proxy rule to this profile. v2rayN
+appends DNS-server routing rules after the selected user routing profile; a
+catch-all rule here would match first and prevent tagged direct-DNS servers
+from using the direct outbound. Xray already sends unmatched traffic through
+its first outbound, which is `proxy` in this configuration.
 
 These rules decide the outbound for traffic that reaches the v2rayN core.
 For applications that honor the desktop proxy, use **System Proxy → Set
