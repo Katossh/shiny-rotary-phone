@@ -31,8 +31,6 @@
       slurp
       telegram-desktop
       tor-browser
-      v2rayn
-      xray
       localsend
       kalker
       wl-clipboard
@@ -61,7 +59,9 @@
     file = {
       "Pictures/Screenshots/.keep".text = "";
 
-      # Keep the v2rayN Xray core and routing databases declaratively managed.
+      # v2rayN keeps core and rule assets in each user's data directory even
+      # though the GUI and Xray packages are installed system-wide. Link the
+      # Nix-store artifacts into the per-user paths required by v2rayN.
       ".local/share/v2rayN/bin/xray/xray" = {
         source = "${pkgs.xray}/bin/xray";
         force = true;

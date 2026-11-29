@@ -182,6 +182,48 @@ jobs:
           print("Blender is globally installed and exposes the blender executable.")
           PY
 
+      - name: Verify v2rayN and Xray are installed system-wide
+        run: |
+          username="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.starforge.user.username" \
+            --no-update-lock-file \
+            --accept-flake-config)"
+
+          system_packages="$(nix eval --json \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.environment.systemPackages" \
+            --apply 'packages: map (package: package.pname or package.name) packages' \
+            --no-update-lock-file \
+            --accept-flake-config)"
+
+          home_packages="$(nix eval --json \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.home-manager.users.\"$username\".home.packages" \
+            --apply 'packages: map (package: package.pname or package.name) packages' \
+            --no-update-lock-file \
+            --accept-flake-config)"
+
+          python3 - "$system_packages" "$home_packages" <<'PY'
+          import json
+          import sys
+
+          system = set(json.loads(sys.argv[1]))
+          home = set(json.loads(sys.argv[2]))
+          expected = {"v2rayn", "xray"}
+
+          missing = expected - system
+          if missing:
+              raise SystemExit(
+                  f"Packages missing from environment.systemPackages: {sorted(missing)}"
+              )
+
+          duplicated = expected & home
+          if duplicated:
+              raise SystemExit(
+                  f"Packages must not be installed through Home Manager: {sorted(duplicated)}"
+              )
+
+          print("v2rayN and Xray are system-wide, not Home Manager packages.")
+          PY
+
       - name: Run Nix static analysis
         run: |
           nix develop "path:$GITHUB_WORKSPACE#default" --no-update-lock-file --command bash -euo pipefail -c '

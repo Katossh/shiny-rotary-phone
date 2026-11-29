@@ -62,27 +62,33 @@ byte-reproducible user environment.
 
 ## Network proxy client
 
-The workstation user receives the **v2rayN** desktop client through
-Home Manager (`pkgs.v2rayn` from the root flake's locked Nixpkgs input).
-v2rayN is an open-source GUI frontend that supports Xray and sing-box cores.
-The Nixpkgs package installs the GUI frontend; it does not bundle the Xray
-core binaries. Home Manager therefore installs `pkgs.xray` separately and
-links it into the exact per-user location that v2rayN checks on Linux:
-`~/.local/share/v2rayN/bin/xray/xray`. It also links the matching
-`geoip.dat` and `geosite.dat` from the locked `v2ray-rules-dat` package
-into `~/.local/share/v2rayN/bin/`, which v2rayN passes to Xray as its asset
-directory.
+The **v2rayN** GUI (`pkgs.v2rayn`) and Xray core (`pkgs.xray`) are
+installed system-wide by NixOS through `environment.systemPackages` in
+`modules/nixos/desktop.nix`. The GUI launcher and the `xray` command are
+therefore available from the system profile, not installed into the Home
+Manager user profile. v2rayN is an open-source GUI frontend that supports
+Xray and sing-box cores; the Nixpkgs GUI package does not bundle core binaries.
 
-The Xray executable is also available as `xray` in the user's shell. The
-core is pinned independently to upstream Xray-core v26.11.9 by
+v2rayN nevertheless expects each user's selected Xray executable at
+`~/.local/share/v2rayN/bin/xray/xray`. Home Manager keeps a declarative
+symlink at that application-specific lookup path, pointing to the same
+Nix-store executable installed by NixOS. It also links `geoip.dat` and
+`geosite.dat` from the locked `v2ray-rules-dat` package into
+`~/.local/share/v2rayN/bin/`, which v2rayN passes to Xray as its asset
+directory. Profiles and other application state remain user-local, as is
+normal for a desktop application; the GUI and Xray packages themselves are
+system-wide.
+
+The Xray core is pinned independently to upstream Xray-core v26.11.9 by
 `pkgs/xray/default.nix`; fixed source and Go vendor hashes make the source
 reproducible without updating the root Nixpkgs lock. The workstation overlay
-in `modules/nixos/xray.nix` installs this package for Home Manager.
-The `geoip.dat` and `geosite.dat` files remain supplied by the root
-Nixpkgs-locked `v2ray-rules-dat` package. Do not install or update this
-managed core through v2rayN's core downloader: update the pinned version and
-hashes in the package expression, then rebuild the configuration instead.
-Select the Xray core in v2rayN for VLESS + REALITY profiles.
+in `modules/nixos/xray.nix` defines the package, and the desktop module installs
+it in the system profile. The `geoip.dat` and `geosite.dat` files remain
+supplied by the root Nixpkgs-locked `v2ray-rules-dat` package. Do not install
+or update this managed core through v2rayN's core downloader: update the
+pinned version and hashes in the package expression, then rebuild the
+configuration instead. Select the Xray core in v2rayN for VLESS + REALITY
+profiles.
 
 ### Russia-direct split routing
 

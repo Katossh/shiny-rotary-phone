@@ -719,7 +719,7 @@ sudo journalctl -u usbguard -b
 - Noctalia uses the Catppuccin built-in palette and Inter as its system-installed interface font.
 - LocalSend is installed for cross-platform LAN file sharing.
 - Blender is installed system-wide, exposing both the `blender` command and its desktop launcher.
-- v2rayN is installed per-user through Home Manager for Xray / REALITY proxy profiles.
+- v2rayN and Xray are installed system-wide by NixOS; Home Manager provisions v2rayN's per-user core lookup symlink, routing assets, and import helper.
 - The session locks after five idle minutes, turns displays off after six,
   and locks before suspend with no passwordless grace period.
 - Kitty and Zsh configuration remain owned by terminal-dotfiles to avoid

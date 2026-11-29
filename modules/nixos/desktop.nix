@@ -13,10 +13,13 @@
     };
   };
 
-  # Install Blender system-wide so its executable is on the global PATH
-  # and its upstream desktop entry is visible to every desktop launcher.
-  # The Nixpkgs package provides both /bin/blender and blender.desktop.
+  # Install desktop applications and the proxy client system-wide. v2rayN
+  # keeps profiles in each user's data directory; Home Manager only links the
+  # system-installed Xray core and its asset databases into v2rayN's expected
+  # per-user lookup paths.
   environment.systemPackages = [
+    pkgs.v2rayn
+    pkgs.xray
     pkgs.blender
     pkgs.chromium
     pkgs.kdePackages.dolphin
