@@ -58,6 +58,21 @@ in
   # creating the tunnel and changing routes.
   boot.kernelModules = [ "tun" ];
 
+  # Export the local v2rayN SOCKS5 listener to applications that honour
+  # ALL_PROXY/all_proxy. socks5h keeps destination DNS resolution inside
+  # the proxy; loopback traffic must bypass the proxy itself.
+  networking.proxy = {
+    allProxy = "socks5h://127.0.0.1:10808";
+    noProxy = "127.0.0.1,localhost,::1";
+  };
+
+  # networking.proxy provides lowercase all_proxy/no_proxy. Some applications
+  # only read the uppercase variants, so export those in the user session too.
+  environment.sessionVariables = {
+    ALL_PROXY = "socks5h://127.0.0.1:10808";
+    NO_PROXY = "127.0.0.1,localhost,::1";
+  };
+
   networking = {
     networkmanager = {
       enable = true;
