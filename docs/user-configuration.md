@@ -90,6 +90,24 @@ pinned version and hashes in the package expression, then rebuild the
 configuration instead. Select the Xray core in v2rayN for VLESS + REALITY
 profiles.
 
+### System SOCKS5 proxy environment
+
+NixOS exports both `all_proxy` and `ALL_PROXY` as
+`socks5h://127.0.0.1:10808`, pointing applications at v2rayN's local SOCKS5
+inbound. The uppercase and lowercase `no_proxy` variants exclude
+`127.0.0.1`, `localhost`, and `::1`, so local services do not loop back
+through the proxy. The `socks5h` scheme asks the SOCKS5 server to resolve
+destination hostnames.
+
+This is an application-level environment setting, not transparent system
+routing. It affects applications that honour `ALL_PROXY` or `all_proxy`;
+some desktop applications use their own desktop proxy setting, and programs
+that ignore proxy environment variables can still connect directly. v2rayN
+must be running, connected to a server, and listening on
+`127.0.0.1:10808`. Re-login after a NixOS switch so newly launched desktop
+applications receive the updated session environment. The variables do not
+start v2rayN or enable its TUN mode.
+
 ### Russia-direct split routing
 
 The repository installs a v2rayN import file at
