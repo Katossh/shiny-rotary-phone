@@ -12,21 +12,11 @@ let
     runtimeInputs = [ pkgs.gamescope ];
     text = ''
       if (( $# == 0 )); then
-        printf '%s\\n' "Usage: warframe-gamescope <game-command> [arguments...]" >&2
+        printf '%s\n' "Usage: warframe-gamescope <game-command> [arguments...]" >&2
         exit 2
       fi
 
-      exec gamescope \\
-        --steam \\
-        --fullscreen \\
-        --nested-width 1920 \\
-        --nested-height 1080 \\
-        --output-width 3440 \\
-        --output-height 1440 \\
-        --scaler integer \\
-        --filter nearest \\
-        --force-windows-fullscreen \\
-        -- "$@"
+      exec gamescope --steam --fullscreen --nested-width 1920 --nested-height 1080 --output-width 3440 --output-height 1440 --scaler integer --filter nearest --force-windows-fullscreen -- "$@"
     '';
   };
 in
