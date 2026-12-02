@@ -138,7 +138,7 @@ in
         {
           # Games: Steam and its game windows, osu!, and Genshin/Anime Game Launcher.
           window-rule = {
-            match._props."app-id" = "(?i)(steam|gamescope|osu|genshin|anime.?game)";
+            match._props."app-id" = "(?i)(steam|osu|genshin|anime.?game)";
             "open-on-workspace" = "4";
           };
         }

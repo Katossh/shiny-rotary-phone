@@ -305,7 +305,7 @@ Only games and communication apps have automatic workspace assignments:
 | `1` | General | No automatic application placement |
 | `2` | General | No automatic application placement |
 | `3` | General | No automatic application placement |
-| `4` | Games | Steam, Gamescope and Steam games, osu!, Genshin / Anime Game Launcher |
+| `4` | Games | Steam and Steam games, osu!, Genshin / Anime Game Launcher |
 | `5` | Communication | Discord, Telegram, LocalSend |
 | Trailing | Dynamic | Niri-managed empty workspace; no shortcut targets it |
 
@@ -318,30 +318,6 @@ none is pinned to workspaces 1–3. If an application is not routed as expected,
 run `niri msg pick-window` and click it to inspect its actual app ID; adjust
 the matching expression in `home/niri.nix` if the application reports a
 different identifier.
-
-#### Warframe: centered 1080p through Gamescope
-
-The Home Manager package set provides the `warframe-gamescope` wrapper for the
-current `DP-1` display mode (`3440x1440`). In Steam, open Warframe's
-**Properties → General → Launch Options** and enter:
-
-```text
-warframe-gamescope %command%
-```
-
-The wrapper starts Gamescope fullscreen at the monitor's `3440x1440` output
-size while exposing a `1920x1080` nested display to the game. Its integer
-scaler keeps a 1920x1080 frame at 1:1 instead of enlarging it: the image is
-centred with 760-pixel side margins and 180-pixel top/bottom margins. The
-nearest filter avoids interpolation, and `--force-windows-fullscreen` makes
-the game fill the nested Gamescope display. Steam integration is enabled for
-the overlay.
-
-This is deliberately tied to the workstation's configured `DP-1` mode. If
-the monitor's output resolution changes, update the output dimensions in the
-wrapper in `home/default.nix` and recalculate the scaling behaviour. The
-Gamescope wrapper is installed declaratively; the Steam launch option above
-must be set once in Steam's per-game UI.
 
 Window navigation uses three modifier layers over the same home-row keys.
 Horizontal focus is row-aware: rather than activating whichever tile Niri last
