@@ -719,6 +719,7 @@ sudo journalctl -u usbguard -b
 - Noctalia uses the Catppuccin built-in palette and Inter as its system-installed interface font.
 - LocalSend is installed for cross-platform LAN file sharing.
 - Blender is installed system-wide, exposing both the `blender` command and its desktop launcher.
+- An Anime Game Launcher is installed system-wide from Flathub as a Flatpak via nix-flatpak. Run `flatpak update` to update it; grant access through Flatseal if it needs to reuse a game directory outside its default filesystem permissions.
 - v2rayN and Xray are installed system-wide by NixOS; Home Manager provisions v2rayN's per-user core lookup symlink, routing assets, and import helper.
 - The session locks after five idle minutes, turns displays off after six,
   and locks before suspend with no passwordless grace period.
