@@ -4,6 +4,22 @@
   ...
 }:
 
+let
+  # Run Warframe at native 1920x1080 inside a fullscreen 3440x1440 Gamescope
+  # output. Integer scaling selects 1x rather than enlarging 16:9 content.
+  warframeGamescope = pkgs.writeShellApplication {
+    name = "warframe-gamescope";
+    runtimeInputs = [ pkgs.gamescope ];
+    text = ''
+      if (( $# == 0 )); then
+        printf '%s\n' "Usage: warframe-gamescope <game-command> [arguments...]" >&2
+        exit 2
+      fi
+
+      exec gamescope --steam --fullscreen --nested-width 1920 --nested-height 1080 --output-width 3440 --output-height 1440 --scaler integer --filter nearest --force-windows-fullscreen -- "$@"
+    '';
+  };
+in
 {
   imports = [
     ./preferences.nix
@@ -25,6 +41,8 @@
       brightnessctl
       discord
       grim
+      gamescope
+      warframeGamescope
       hyprpicker
       playerctl
       pavucontrol
