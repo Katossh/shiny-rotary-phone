@@ -17,6 +17,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Manage Flatpak applications declaratively.
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -38,12 +41,6 @@
     # Keep Noctalia's own pinned nixpkgs: this is required for Cachix hits.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
-    # Use the matching 26.11 branch of the community Genshin launcher module.
-    aagl = {
-      url = "github:ezKEa/aagl-gtk-on-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     terminal-dotfiles = {
       url = "github:Katossh/terminal-dotfiles";
       flake = false;
@@ -55,6 +52,7 @@
       nixpkgs,
       home-manager,
       nix-index-database,
+      nix-flatpak,
       ...
     }:
     let
@@ -69,6 +67,7 @@
         };
 
         modules = [
+          nix-flatpak.nixosModules.nix-flatpak
           nix-index-database.nixosModules.default
           home-manager.nixosModules.home-manager
           ./hosts/workstation
