@@ -720,6 +720,8 @@ sudo journalctl -u usbguard -b
 - LocalSend is installed for cross-platform LAN file sharing.
 - Blender is installed system-wide, exposing both the `blender` command and its desktop launcher.
 - An Anime Game Launcher is installed system-wide from Flathub as a Flatpak via nix-flatpak. Run `flatpak update` to update it; grant access through Flatseal if it needs to reuse a game directory outside its default filesystem permissions.
+- Steam is installed system-wide from Flathub as a Flatpak via nix-flatpak; the native NixOS Steam module is removed. Flatpak Proton-GE and the Gamescope runtime extension are managed alongside it. Select `GE-Proton… (Flatpak)` in a game's **Properties → Compatibility** before using `gamescope -- %command%` in its Launch Options. Proton-GE is an unofficial community build.
+- Steam Flatpak receives access only to `xdg-data/Steam` (`~/.local/share/Steam`) so the previous native Steam library can be added under **Settings → Storage**. Removing native Steam from NixOS does not delete the downloaded game files. Do not run both Steam clients against the same library at the same time.
 - v2rayN and Xray are installed system-wide by NixOS; Home Manager provisions v2rayN's per-user core lookup symlink, routing assets, and import helper.
 - The session locks after five idle minutes, turns displays off after six,
   and locks before suspend with no passwordless grace period.
