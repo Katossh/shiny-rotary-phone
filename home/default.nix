@@ -25,7 +25,6 @@
       brightnessctl
       discord
       grim
-      gamescope
       hyprpicker
       playerctl
       pavucontrol
