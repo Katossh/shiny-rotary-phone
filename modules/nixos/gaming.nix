@@ -25,7 +25,8 @@
       # This runtime extension supplies Gamescope inside Flatpak Steam.
       # Flatpak resolves the extension's default branch for Steam's runtime.
       {
-        appId = "org.freedesktop.Platform.VulkanLayer.gamescope";
+        # Match Steam's org.freedesktop.Platform 26.08 runtime explicitly.
+        appId = "org.freedesktop.Platform.VulkanLayer.gamescope//26.08";
         origin = "flathub";
       }
     ];
