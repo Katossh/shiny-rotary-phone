@@ -71,7 +71,7 @@ GPU on an AM5 platform.
 
 - AMD CPU microcode and redistributable firmware are enabled.
 - AMD P-State active mode is enabled for modern Ryzen power/performance scaling.
-- The workstation uses the upstream CachyOS `linuxPackages-cachyos-latest-zen4` package: a Zen 4 compiler target, without ThinLTO or the BORE patch. Its release configuration already enables `CONFIG_DEBUG_INFO_BTF`, `CONFIG_BPF`, `CONFIG_BPF_SYSCALL`, and `CONFIG_SCHED_CLASS_EXT`, so `scx_lavd` can use `/sys/kernel/btf/vmlinux` without a custom kernel configuration.
+- The workstation uses CachyOS `linuxPackages-cachyos-latest-lto-zen4`: Clang + ThinLTO with the Zen 4 compiler target and no BORE patch. The locked `nix-cachyos-kernel` `release` input currently provides 7.3.7-2, with the matching kernel configuration, patch set, and Nixpkgs revision used for its published binary build. The kernel configuration includes `CONFIG_DEBUG_INFO_BTF`, `CONFIG_BPF`, `CONFIG_BPF_SYSCALL`, and `CONFIG_SCHED_CLASS_EXT`, including the BTF metadata required by `sched_ext`. The upstream flake declares its binary-cache configuration through `nixConfig`; no custom source override or alternate mirror is used.
 - The AMDGPU kernel driver is loaded in the initrd for early KMS.
 - Mesa graphics acceleration and 32-bit graphics support are enabled.
 - Vulkan and VA-API diagnostic tools are installed.

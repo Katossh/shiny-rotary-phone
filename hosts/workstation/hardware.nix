@@ -13,11 +13,10 @@
     inputs.nixos-hardware.nixosModules.common-gpu-amd
   ];
 
-  # Use the upstream prebuilt non-LTO CachyOS kernel for Zen 4. Its release
-  # configuration already enables BTF, BPF, and sched_ext; do not override it,
-  # so the kernel derivation continues to match the published binary cache.
+  # Use the upstream prebuilt CachyOS Clang + ThinLTO kernel for Zen 4.
+  # The release branch tracks versions already built and published to its binary cache.
   nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
-  boot.kernelPackages = pkgs.cachyosKernels."linuxPackages-cachyos-latest-zen4";
+  boot.kernelPackages = pkgs.cachyosKernels."linuxPackages-cachyos-latest-lto-zen4";
 
   # Enable the kernel NT synchronization primitive used by Wine/Proton.
   boot.kernelModules = [ "ntsync" ];
