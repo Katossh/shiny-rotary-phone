@@ -13,20 +13,10 @@
     inputs.nixos-hardware.nixosModules.common-gpu-amd
   ];
 
-  # Use CachyOS Clang + ThinLTO for Zen 4 and pin the exact 7.3.6-2 source
-  # archive. Keep the matching kernel config and patch set from the locked
-  # nix-cachyos-kernel flake; override only its upstream source archive.
+  # Use the upstream prebuilt CachyOS Clang + ThinLTO kernel for Zen 4.
+  # The release branch tracks versions already built and published to its binary cache.
   nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
-  boot.kernelPackages = (pkgs.cachyosKernels."linuxPackages-cachyos-latest-lto-zen4").extend (
-    _final: prev: {
-      kernel = prev.kernel.override {
-        src = pkgs.fetchurl {
-          url = "https://github.com/CachyOS/linux/releases/download/cachyos-7.3.6-2/cachyos-7.3.6-2.tar.gz";
-          hash = "sha256-41dAcx5W2XRQRAAoqViDCAXT1SEnastXKJg/VpQG4Xg=";
-        };
-      };
-    }
-  );
+  boot.kernelPackages = pkgs.cachyosKernels."linuxPackages-cachyos-latest-lto-zen4";
 
   # Enable the kernel NT synchronization primitive used by Wine/Proton.
   boot.kernelModules = [ "ntsync" ];
