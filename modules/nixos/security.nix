@@ -78,6 +78,8 @@
     "slab_nomerge"
     "page_alloc.shuffle=1"
     "randomize_kstack_offset=on"
+    # Keep zram as the only compressed swap layer; do not stack zswap over it.
+    "zswap.enabled=0"
   ];
 
   boot.kernel.sysctl = {
