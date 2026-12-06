@@ -714,9 +714,21 @@ Keep the previous boot generation until the new kernel has booted.
 
 ## Kernel runtime tuning
 
-The existing ZRAM configuration (`zstd`) is retained. The repository does not
-set the THP enabled mode; the current host reports `always`. Only the THP
-defragmentation policy is set to `defer+madvise` at boot.
+The existing ZRAM configuration (`zstd`) is retained. Transparent Huge Pages
+(THP) use the `madvise` policy, configured with the
+`transparent_hugepage=madvise` kernel boot parameter in
+`modules/nixos/memory.nix`. This allows THP for memory regions that explicitly
+request it with `madvise(MADV_HUGEPAGE)`, rather than enabling THP allocation
+for all eligible regions. The separate THP defragmentation policy remains
+`defer+madvise`, applied through systemd-tmpfiles after sysfs is available.
+
+After reboot, verify the active policy with:
+
+```sh
+cat /sys/kernel/mm/transparent_hugepage/enabled
+```
+
+The expected output is `always [madvise] never`.
 
 The existing `boot.kernel.sysctl` set is extended with these values:
 
