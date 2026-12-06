@@ -90,6 +90,9 @@
 
     gh.enable = true;
 
+    # Install the OpenCode 2 terminal coding agent from the pinned Nixpkgs input.
+    opencode.enable = true;
+
     # Use Nixpkgs' rust-analyzer wrapper, which supplies the matching Rust
     # standard-library sources through RUST_SRC_PATH. Zed otherwise may download
     # its own server binary, which does not know about Nix's separate rust-src.
