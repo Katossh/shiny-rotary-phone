@@ -35,11 +35,12 @@ _:
       ];
     };
 
-    # Collect unreferenced store paths; system generations remain available
-    # as rollback targets until they are removed explicitly.
+    # Weekly garbage collection also removes profile generations older than
+    # seven days, allowing their now-unreferenced store paths to be reclaimed.
     gc = {
       automatic = true;
       dates = "weekly";
+      options = "--delete-older-than 7d";
     };
 
     # Deduplicate identical store files once a week, Sunday at 03:45.
