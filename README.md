@@ -714,6 +714,7 @@ sudo journalctl -u usbguard -b
 ## Desktop
 
 - Niri is enabled at the NixOS level so greetd can launch the session.
+- libinput's mechanical button debounce is bypassed for mouse-class devices so rapid physical button transitions reach the compositor. This also exposes genuine switch chatter from worn buttons; the workaround uses an internal libinput quirk that may change across libinput releases. Re-enter the Niri session after switching the system generation so libinput reloads it.
 - Home Manager owns and validates the generated Niri KDL configuration.
 - Noctalia is configured through its Home Manager module and validates its TOML.
 - Noctalia uses the Catppuccin built-in palette and Inter as its system-installed interface font.
