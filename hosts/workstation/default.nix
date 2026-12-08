@@ -39,7 +39,7 @@
   # Keep large local model files outside Snapper's /home snapshots. This is
   # an independently mounted nested Btrfs subvolume; snapshots of @home do
   # not include the contents of nested subvolumes.
-  fileSystems."/home/katossh/models" = {
+  fileSystems."/home/${config.starforge.user.username}/models" = {
     device = config.fileSystems."/home".device;
     fsType = "btrfs";
     depends = [ "/home" ];
