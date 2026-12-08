@@ -36,6 +36,19 @@
   # The single interactive account shared by NixOS and Home Manager.
   starforge.user.username = "katossh";
 
+  # Keep large local model files outside Snapper's /home snapshots. This is
+  # an independently mounted nested Btrfs subvolume; snapshots of @home do
+  # not include the contents of nested subvolumes.
+  fileSystems."/home/${config.starforge.user.username}/models" = {
+    device = config.fileSystems."/home".device;
+    fsType = "btrfs";
+    depends = [ "/home" ];
+    options = [
+      "subvol=@home/${config.starforge.user.username}/models"
+      "nofail"
+    ];
+  };
+
   imports = [
     ./hardware-configuration.nix
     ./hardware.nix
