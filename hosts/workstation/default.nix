@@ -44,7 +44,7 @@
     fsType = "btrfs";
     depends = [ "/home" ];
     options = [
-      "subvol=@home/katossh/models"
+      "subvol=@home/${config.starforge.user.username}/models"
       "nofail"
     ];
   };
