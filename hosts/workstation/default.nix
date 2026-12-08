@@ -42,7 +42,11 @@
   fileSystems."/home/katossh/models" = {
     device = config.fileSystems."/home".device;
     fsType = "btrfs";
-    options = [ "subvol=@home/katossh/models" ];
+    depends = [ "/home" ];
+    options = [
+      "subvol=@home/katossh/models"
+      "nofail"
+    ];
   };
 
   imports = [
