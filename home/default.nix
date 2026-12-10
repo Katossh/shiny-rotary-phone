@@ -6,6 +6,7 @@
 
 {
   imports = [
+    inputs.hermes-agent.homeManagerModules.default
     ./preferences.nix
     ./deepcool-digital.nix
     ./gtk.nix
@@ -40,13 +41,13 @@
       (writeShellScriptBin "v2rayn-ru-routing" ''
         set -euo pipefail
 
-        rules_file="''${XDG_CONFIG_HOME:-$HOME/.config}/v2rayN/routing-ru.json"
+        rules_file="${XDG_CONFIG_HOME:-$HOME/.config}/v2rayN/routing-ru.json"
         if [[ ! -r "$rules_file" ]]; then
           printf 'v2rayn-ru-routing: rules file not found: %s\n' "$rules_file" >&2
           exit 1
         fi
 
-        if [[ -z "''${WAYLAND_DISPLAY:-}" ]]; then
+        if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
           printf '%s\n' "v2rayn-ru-routing: run this command inside the Wayland session." >&2
           exit 1
         fi
@@ -92,6 +93,9 @@
 
     # Install the OpenCode 2 terminal coding agent from the pinned Nixpkgs input.
     opencode.enable = true;
+
+    # Install Hermes Agent's CLI without enabling its gateway service.
+    hermes-agent.enable = true;
 
     # Use Nixpkgs' rust-analyzer wrapper, which supplies the matching Rust
     # standard-library sources through RUST_SRC_PATH. Zed otherwise may download
