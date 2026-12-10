@@ -1,4 +1,5 @@
 {
+  inputs,
   pkgs,
   starforgeUsername,
   ...
@@ -6,6 +7,7 @@
 
 {
   imports = [
+    inputs.hermes-agent.homeManagerModules.default
     ./preferences.nix
     ./deepcool-digital.nix
     ./gtk.nix
@@ -92,6 +94,9 @@
 
     # Install the OpenCode 2 terminal coding agent from the pinned Nixpkgs input.
     opencode.enable = true;
+
+    # Install Hermes Agent's CLI without enabling its gateway service.
+    hermes-agent.enable = true;
 
     # Use Nixpkgs' rust-analyzer wrapper, which supplies the matching Rust
     # standard-library sources through RUST_SRC_PATH. Zed otherwise may download
