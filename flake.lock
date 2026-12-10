@@ -38,9 +38,7 @@
       "inputs": {
         "flake-parts": "hermes-agent/flake-parts",
         "home-manager": "hermes-agent/home-manager",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
+        "nixpkgs": "hermes-agent/nixpkgs",
         "pyproject-build-systems": "hermes-agent/pyproject-build-systems",
         "pyproject-nix": "hermes-agent/pyproject-nix",
         "uv2nix": "hermes-agent/uv2nix"
@@ -98,6 +96,22 @@
       "original": {
         "owner": "nix-community",
         "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "hermes-agent/nixpkgs": {
+      "locked": {
+        "lastModified": 1792502884,
+        "narHash": "sha256-IoNisKcGbUjdd45qCqywGMCYmZ5EnkxezvLII0FWwNA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "02c087f3fe673c9e317f206a627cb6b910336dbe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
         "type": "github"
       }
     },
