@@ -21,11 +21,11 @@
   # Enable the kernel NT synchronization primitive used by Wine/Proton.
   boot.kernelModules = [ "ntsync" ];
 
-  # Let the NVMe controller manage its own I/O scheduling. Grant the
-  # NTSync device exclusively to the configured workstation user: the uaccess
-  # tag was applied, but logind did not create the required session ACL.
+  # Let the NVMe controller manage its own I/O scheduling. Restrict the rule
+  # to whole block disks so it does not try to access the attribute on partitions.
+  # Grant NTSync exclusively to the configured workstation user.
   services.udev.extraRules = ''
-    ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/scheduler}="none"
+    ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="nvme[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="none"
     KERNEL=="ntsync", OWNER="${config.starforge.user.username}", MODE="0600"
   '';
 
