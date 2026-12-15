@@ -4,9 +4,7 @@ let
   archGaming = pkgs.writeShellApplication {
     name = "arch-gaming";
     runtimeInputs = [
-      pkgs.podman
       pkgs.coreutils
-      pkgs.sudo
       pkgs.acl
     ];
     text = ''
