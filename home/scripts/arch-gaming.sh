@@ -2,10 +2,19 @@
 set -Eeuo pipefail
 
 readonly NAME="arch-gaming"
-readonly HOME_VOLUME="arch-gaming-home"
+readonly GAMING_USER="arch-gaming"
+readonly GAMING_HOME="/var/lib/arch-gaming"
 readonly BASE_IMAGE="localhost/arch-gaming:base"
 readonly STATE_IMAGE="localhost/arch-gaming:state"
 readonly RENDER_NODE="${ARCH_GAMING_RENDER_NODE:-/dev/dri/renderD128}"
+readonly PODMAN_BIN
+readonly SETFACL_BIN="${ARCH_GAMING_SETFACL}"
+
+PODMAN_BIN="$(command -v podman)"
+GAMING_UID="$(id -u "$GAMING_USER" 2>/dev/null)" ||
+  { printf 'arch-gaming: system user %s is missing; apply the NixOS configuration first.\n' "$GAMING_USER" >&2; exit 1; }
+readonly GAMING_UID
+readonly GAMING_RUNTIME_DIR="/run/user/$GAMING_UID"
 
 die() {
   printf 'arch-gaming: %s\n' "$*" >&2
@@ -22,22 +31,38 @@ Commands:
   offline           Open the same environment with networking disabled.
   install PKG...    Install packages into the persistent Arch image.
   upgrade           Upgrade the persistent Arch image with pacman -Syu.
+  copy-in FILE PATH Copy one file into a running gaming session.
   reset-image       Discard package changes and return to the clean base image.
   status            Show the image and HOME volume state.
   destroy           Permanently delete the gaming HOME volume.
   help              Show this help.
 
-The gaming HOME is a Podman-managed volume, not a bind mount of the host HOME.
-Only the Wayland/PipeWire sockets and the selected GPU render node are exposed.
+Podman runs as the dedicated host account arch-gaming. The container HOME is
+a Podman-managed volume; no host HOME or project directory is mounted.
 EOF
+}
+
+as_gaming() {
+  [[ -d "$GAMING_RUNTIME_DIR" ]] ||
+    die "The arch-gaming user runtime is missing. Ensure linger is enabled and apply the NixOS configuration."
+  sudo -u "$GAMING_USER" -- env \
+    PATH="$PATH" \
+    HOME="$GAMING_HOME" \
+    XDG_RUNTIME_DIR="$GAMING_RUNTIME_DIR" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$GAMING_RUNTIME_DIR/bus" \
+    "$@"
+}
+
+podman() {
+  as_gaming "$PODMAN_BIN" "$@"
 }
 
 require_rootless_podman() {
   local rootless
   rootless="$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)" ||
-    die "Podman is unavailable or not initialized."
+    die "Rootless Podman for $GAMING_USER is unavailable. Check its user manager and subordinate UID/GID ranges."
   [[ "$rootless" == "true" ]] ||
-    die "This environment requires rootless Podman. Do not run it with sudo."
+    die "The gaming environment requires rootless Podman. Never run it as root."
 }
 
 current_image() {
@@ -61,18 +86,17 @@ ensure_home_volume() {
   local image
   image="$(current_image)"
 
-  if ! podman volume exists "$HOME_VOLUME"; then
-    podman volume create "$HOME_VOLUME" >/dev/null
+  if ! podman volume exists "$NAME-home"; then
+    podman volume create "$NAME-home" >/dev/null
   fi
 
-  # A new named volume is root-owned. Set only its top-level directory to
-  # the fixed in-container gamer UID; this is cheap and also repairs an
-  # interrupted first-time initialization.
+  # The named volume is owned by container UID 1000. Reapplying this one
+  # top-level ownership is cheap and repairs an interrupted initialization.
   podman run --rm \
     --network=none \
     --userns=keep-id:uid=1000,gid=1000 \
     --user 0:0 \
-    --volume "$HOME_VOLUME:/home/gamer" \
+    --volume "$NAME-home:/home/gamer" \
     "$image" /usr/bin/chown 1000:1000 /home/gamer
 }
 
@@ -99,10 +123,34 @@ run_image_maintenance() {
   podman rm "$temp_name" >/dev/null
 }
 
+declare -a ACL_PATHS=()
+
+grant_acl() {
+  local path="$1"
+  local permissions="$2"
+  local existing
+
+  for existing in "${ACL_PATHS[@]}"; do
+    [[ "$existing" == "$path" ]] && return 0
+  done
+
+  sudo "$SETFACL_BIN" -m "u:$GAMING_USER:$permissions" "$path"
+  ACL_PATHS+=("$path")
+}
+
+cleanup_acl() {
+  local path
+  for path in "${ACL_PATHS[@]}"; do
+    if ! sudo -n "$SETFACL_BIN" -x "u:$GAMING_USER" "$path" 2>/dev/null; then
+      printf 'arch-gaming: could not revoke temporary ACL on %s; it will disappear when the desktop session ends.\n' "$path" >&2
+    fi
+  done
+}
+
 enter_environment() {
   local network_mode="$1"
-  local runtime_dir wayland_socket pipewire_socket pulse_socket image
-  local -a mounts
+  local runtime_dir wayland_socket pipewire_socket pulse_socket pulse_parent image
+  local -a mounts device_args env_args
 
   [[ -n "${XDG_RUNTIME_DIR:-}" ]] ||
     die "XDG_RUNTIME_DIR is not set. Run this from your Niri desktop session."
@@ -120,11 +168,25 @@ enter_environment() {
 
   [[ -c "$RENDER_NODE" ]] ||
     die "GPU render node not found: $RENDER_NODE"
-  [[ -r "$RENDER_NODE" && -w "$RENDER_NODE" ]] ||
-    die "The current host user lacks read/write access to $RENDER_NODE. Check its uaccess ACL; do not expose all of /dev/dri."
+  as_gaming test -r "$RENDER_NODE" &&
+    as_gaming test -w "$RENDER_NODE" ||
+    die "$GAMING_USER cannot access $RENDER_NODE. Check its render-group membership."
 
+  require_rootless_podman
   image="$(current_image)"
   ensure_home_volume
+
+  # Temporarily grant the dedicated account traversal and access to only the
+  # specific desktop sockets mounted into the container. The entire runtime
+  # directory and the host D-Bus socket remain inaccessible.
+  sudo -v
+  ACL_PATHS=()
+  trap cleanup_acl EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  grant_acl "$runtime_dir" "--x"
+  grant_acl "$wayland_socket" "rw-"
 
   mounts=(
     --mount "type=bind,src=$wayland_socket,dst=/run/user/1000/wayland-0"
@@ -133,20 +195,26 @@ enter_environment() {
   pipewire_socket="$runtime_dir/pipewire-0"
   if [[ -S "$pipewire_socket" ]]; then
     pipewire_socket="$(realpath -e "$pipewire_socket")"
+    grant_acl "$pipewire_socket" "rw-"
     mounts+=(--mount "type=bind,src=$pipewire_socket,dst=/run/user/1000/pipewire-0")
   fi
 
   pulse_socket="$runtime_dir/pulse/native"
   if [[ -S "$pulse_socket" ]]; then
     pulse_socket="$(realpath -e "$pulse_socket")"
+    pulse_parent="$(dirname "$pulse_socket")"
+    if [[ "$pulse_parent" != "$runtime_dir" ]]; then
+      grant_acl "$pulse_parent" "--x"
+    fi
+    grant_acl "$pulse_socket" "rw-"
     mounts+=(--mount "type=bind,src=$pulse_socket,dst=/run/user/1000/pulse-native")
   fi
 
   if podman container exists "${NAME}-session"; then
-    die "A session container named ${NAME}-session already exists. Inspect it with: podman ps -a"
+    die "A session container named ${NAME}-session already exists in the dedicated Podman store."
   fi
 
-  local -a env_args=(
+  env_args=(
     --env HOME=/home/gamer
     --env USER=gamer
     --env LOGNAME=gamer
@@ -159,14 +227,21 @@ enter_environment() {
     env_args+=(--env PULSE_SERVER=unix:/run/user/1000/pulse-native)
   fi
 
+  device_args=(--device "$RENDER_NODE")
+  if [[ -c /dev/ntsync ]]; then
+    device_args+=(--device /dev/ntsync)
+  fi
+
   printf 'Starting isolated Arch gaming environment (%s network).\n' "$network_mode"
-  printf 'Persistent HOME volume: %s\n' "$HOME_VOLUME"
+  printf 'Podman account: %s; persistent HOME volume: %s-home\n' "$GAMING_USER" "$NAME"
 
   podman run --rm --interactive --tty \
     --name "${NAME}-session" \
     --hostname "$NAME" \
+    --runtime=crun \
     --userns=keep-id:uid=1000,gid=1000 \
     --user 1000:1000 \
+    --group-add=keep-groups \
     --cap-drop=ALL \
     --security-opt=no-new-privileges \
     --pids-limit=4096 \
@@ -176,8 +251,8 @@ enter_environment() {
     --pid=private \
     --uts=private \
     --cgroupns=private \
-    --volume "$HOME_VOLUME:/home/gamer" \
-    --device "$RENDER_NODE" \
+    --volume "$NAME-home:/home/gamer" \
+    "${device_args[@]}" \
     --tmpfs /tmp:rw,nosuid,nodev,size=8g \
     --tmpfs /var/tmp:rw,nosuid,nodev,size=2g \
     "${mounts[@]}" \
@@ -186,14 +261,38 @@ enter_environment() {
     "$image" /usr/bin/dbus-run-session -- /usr/bin/bash -l
 }
 
+copy_into_session() {
+  (($# == 2)) || die "Usage: arch-gaming copy-in SOURCE_FILE /path/inside/container"
+  local source="$1"
+  local destination="$2"
+  local staging="$GAMING_HOME/inbox/$(basename "$source")"
+
+  [[ -f "$source" ]] || die "Source file not found: $source"
+  podman container exists "${NAME}-session" ||
+    die "No active gaming session. Run arch-gaming enter first."
+
+  sudo install -d -o "$GAMING_USER" -g "$GAMING_USER" -m 0700 "$GAMING_HOME/inbox"
+  sudo install -o "$GAMING_USER" -g "$GAMING_USER" -m 0600 -- "$source" "$staging"
+  if ! podman cp "$staging" "${NAME}-session:$destination"; then
+    sudo rm -f -- "$staging"
+    return 1
+  fi
+  sudo rm -f -- "$staging"
+}
+
 command="${1:-enter}"
 if (($# > 0)); then
   shift
 fi
 
-if [[ "$command" != "help" && "$command" != "-h" && "$command" != "--help" ]]; then
-  require_rootless_podman
-fi
+case "$command" in
+  help|-h|--help)
+    usage
+    exit 0
+    ;;
+esac
+
+require_rootless_podman
 
 case "$command" in
   build|update)
@@ -214,6 +313,9 @@ case "$command" in
     run_image_maintenance "${NAME}-upgrade-$$" /usr/bin/pacman -Syu --noconfirm
     printf 'Updated persistent image: %s\n' "$STATE_IMAGE"
     ;;
+  copy-in)
+    copy_into_session "$@"
+    ;;
   reset-image)
     if podman image exists "$STATE_IMAGE"; then
       read -r -p "Delete package changes in $STATE_IMAGE? [y/N] " answer
@@ -230,23 +332,20 @@ case "$command" in
     if podman image exists "$STATE_IMAGE"; then
       printf 'State image: %s\n' "$STATE_IMAGE"
     fi
-    if podman volume exists "$HOME_VOLUME"; then
-      podman volume inspect "$HOME_VOLUME"
+    if podman volume exists "$NAME-home"; then
+      podman volume inspect "$NAME-home"
     else
       printf 'HOME volume has not been created.\n'
     fi
     ;;
   destroy)
-    if podman volume exists "$HOME_VOLUME"; then
-      read -r -p "Permanently delete all files in $HOME_VOLUME? [y/N] " answer
+    if podman volume exists "$NAME-home"; then
+      read -r -p "Permanently delete all files in $NAME-home? [y/N] " answer
       [[ "$answer" == [yY] || "$answer" == [yY][eE][sS] ]] || exit 0
-      podman volume rm "$HOME_VOLUME"
+      podman volume rm "$NAME-home"
     else
       printf 'HOME volume does not exist.\n'
     fi
-    ;;
-  help|-h|--help)
-    usage
     ;;
   *)
     usage >&2

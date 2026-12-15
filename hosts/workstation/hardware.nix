@@ -26,7 +26,7 @@
   # Grant NTSync exclusively to the configured workstation user.
   services.udev.extraRules = ''
     ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="nvme[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="none"
-    KERNEL=="ntsync", OWNER="${config.starforge.user.username}", MODE="0600"
+    KERNEL=="ntsync", OWNER="${config.starforge.user.username}", GROUP="arch-gaming", MODE="0660"
   '';
 
   hardware.cpu.amd.updateMicrocode = true;
