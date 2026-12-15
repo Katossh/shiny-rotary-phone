@@ -33,6 +33,7 @@ RUN pacman -Syu --noconfirm --needed \
       pipewire \
       pipewire-alsa \
       pipewire-pulse \
+      shadow \
       vulkan-radeon \
       vulkan-icd-loader \
       wayland \
