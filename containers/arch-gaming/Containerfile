@@ -1,0 +1,57 @@
+FROM quay.io/archlinux/archlinux:multilib-devel
+
+# The official multilib-devel image already enables the multilib repository.
+RUN pacman -Syu --noconfirm --needed \
+      alsa-lib \
+      alsa-plugins \
+      atk \
+      at-spi2-core \
+      ca-certificates \
+      cairo \
+      cups \
+      dbus \
+      gamescope \
+      git \
+      gtk3 \
+      lib32-alsa-lib \
+      lib32-alsa-plugins \
+      lib32-libpulse \
+      lib32-mesa \
+      lib32-pipewire \
+      lib32-vulkan-radeon \
+      lib32-vulkan-icd-loader \
+      libpulse \
+      libxcomposite \
+      libxdamage \
+      libxfixes \
+      libxkbcommon \
+      libxrandr \
+      mesa \
+      nspr \
+      nss \
+      pango \
+      pipewire \
+      pipewire-alsa \
+      pipewire-pulse \
+      shadow \
+      vulkan-radeon \
+      vulkan-icd-loader \
+      wayland \
+      wget \
+      xorg-xwayland \
+    && pacman -Scc --noconfirm
+
+RUN useradd --create-home --uid 1000 --user-group --shell /bin/bash gamer \
+    && install -d -o 1000 -g 1000 /run/user/1000 \
+    && install -o 1000 -g 1000 /dev/null /run/user/1000/wayland-0 \
+    && install -o 1000 -g 1000 /dev/null /run/user/1000/pipewire-0 \
+    && install -o 1000 -g 1000 /dev/null /run/user/1000/pulse-native
+
+ENV HOME=/home/gamer
+ENV USER=gamer
+ENV LOGNAME=gamer
+ENV XDG_RUNTIME_DIR=/run/user/1000
+
+USER gamer
+WORKDIR /home/gamer
+CMD ["/usr/bin/bash", "-l"]

@@ -23,10 +23,10 @@
 
   # Let the NVMe controller manage its own I/O scheduling. Restrict the rule
   # to whole block disks so it does not try to access the attribute on partitions.
-  # Grant NTSync exclusively to the configured workstation user.
+  # Grant NTSync to the workstation user and the isolated gaming account.
   services.udev.extraRules = ''
     ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="nvme[0-9]*", ENV{DEVTYPE}=="disk", ATTR{queue/scheduler}="none"
-    KERNEL=="ntsync", OWNER="${config.starforge.user.username}", MODE="0600"
+    KERNEL=="ntsync", OWNER="${config.starforge.user.username}", GROUP="arch-gaming", MODE="0660"
   '';
 
   hardware.cpu.amd.updateMicrocode = true;
