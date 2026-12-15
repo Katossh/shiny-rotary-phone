@@ -1,7 +1,25 @@
 { pkgs, ... }:
 
+let
+  archGaming = pkgs.writeShellApplication {
+    name = "arch-gaming";
+    runtimeInputs = [
+      pkgs.podman
+      pkgs.coreutils
+      pkgs.gnugrep
+      pkgs.util-linux
+    ];
+    text = ''
+      export ARCH_GAMING_CONTAINERFILE="${../containers/arch-gaming/Containerfile}"
+      export ARCH_GAMING_CONTEXT="${../containers/arch-gaming}"
+      ${builtins.readFile ./scripts/arch-gaming.sh}
+    '';
+  };
+in
 {
-  # Keep the user-facing container tools and their provider selection together.
+  # Distrobox remains available for development-oriented containers. The
+  # gaming environment deliberately uses plain Podman instead: Distrobox
+  # automatically integrates host paths and desktop services.
   home.sessionVariables = {
     DBX_CONTAINER_MANAGER = "podman";
     PODMAN_COMPOSE_PROVIDER = "${pkgs.podman-compose}/bin/podman-compose";
@@ -10,5 +28,6 @@
   home.packages = with pkgs; [
     distrobox
     podman-compose
+    archGaming
   ];
 }

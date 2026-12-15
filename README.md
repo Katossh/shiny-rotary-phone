@@ -746,6 +746,17 @@ sudo usbguard watch
 sudo journalctl -u usbguard -b
 ```
 
+## Isolated Arch gaming container
+
+Use `arch-gaming` for a rootless Podman environment intended to run games
+without exposing the host HOME or broad desktop/session mounts. It passes
+through only the AMDGPU render node and the Wayland/PipeWire sockets needed
+for graphics and audio; it does not use Distrobox. The container has its own
+persistent Podman HOME volume and no CPU or memory quota.
+
+See [docs/arch-gaming.md](./docs/arch-gaming.md) for the security boundary,
+lifecycle commands, networking modes, and limitations.
+
 ## Desktop
 
 - Niri is enabled at the NixOS level so greetd can launch the session.
