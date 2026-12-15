@@ -13,6 +13,15 @@
     };
   };
 
+  # Pass rapid mouse button transitions through to the compositor instead of
+  # letting libinput's mechanical debounce filter suppress them. This also
+  # exposes genuine switch chatter from worn buttons.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [Disable mouse button debouncing]
+    MatchUdevType=mouse
+    ModelBouncingKeys=1
+  '';
+
   # Install desktop applications and the proxy client system-wide. v2rayN
   # keeps profiles in each user's data directory; Home Manager only links the
   # system-installed Xray core and its asset databases into v2rayN's expected
