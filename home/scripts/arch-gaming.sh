@@ -28,7 +28,8 @@ Usage: arch-gaming <command>
 Commands:
   build             Build/update the clean Arch base image.
   enter             Open the persistent gaming HOME with networking disabled.
-  online            Open the same environment with isolated bridge networking.\n  offline           Alias for enter.
+  online            Open the same environment with isolated bridge networking.
+  offline           Alias for enter.
   install PKG...    Install packages into the persistent Arch image.
   upgrade           Upgrade the persistent Arch image with pacman -Syu.
   copy-in FILE PATH Copy one file into a running gaming session.
