@@ -74,43 +74,29 @@ ensure_home_volume() {
   fi
 }
 
-install_packages() {
-  (($# > 0)) || die "Specify at least one package: arch-gaming install PKG..."
-  local image temp_name
+run_image_maintenance() {
+  local temp_name="$1"
+  shift
+  local image
   image="$(current_image)"
-  temp_name="${NAME}-pkg-$$"
 
-  podman run --name "$temp_name" \
+  if ! podman run --name "$temp_name" \
     --network=bridge \
     --userns=keep-id:uid=1000,gid=1000 \
     --user 0:0 \
     --cap-drop=ALL \
     --security-opt=no-new-privileges \
     --pids-limit=1024 \
-    "$image" /usr/bin/pacman -S --needed --noconfirm "$@"
+    "$image" "$@"; then
+    podman rm "$temp_name" >/dev/null 2>&1 || true
+    return 1
+  fi
 
-  podman commit "$temp_name" "$STATE_IMAGE" >/dev/null
+  if ! podman commit "$temp_name" "$STATE_IMAGE" >/dev/null; then
+    printf 'arch-gaming: image commit failed; keeping stopped container %s for recovery.\n' "$temp_name" >&2
+    return 1
+  fi
   podman rm "$temp_name" >/dev/null
-  printf 'Installed packages into %s.\n' "$STATE_IMAGE"
-}
-
-upgrade_image() {
-  local image temp_name
-  image="$(current_image)"
-  temp_name="${NAME}-upgrade-$$"
-
-  podman run --name "$temp_name" \
-    --network=bridge \
-    --userns=keep-id:uid=1000,gid=1000 \
-    --user 0:0 \
-    --cap-drop=ALL \
-    --security-opt=no-new-privileges \
-    --pids-limit=1024 \
-    "$image" /usr/bin/pacman -Syu --noconfirm
-
-  podman commit "$temp_name" "$STATE_IMAGE" >/dev/null
-  podman rm "$temp_name" >/dev/null
-  printf 'Updated persistent image: %s\n' "$STATE_IMAGE"
 }
 
 enter_environment() {
@@ -137,7 +123,6 @@ enter_environment() {
   [[ -r "$RENDER_NODE" && -w "$RENDER_NODE" ]] ||
     die "The current host user lacks read/write access to $RENDER_NODE. Check its uaccess ACL; do not expose all of /dev/dri."
 
-  require_rootless_podman
   image="$(current_image)"
   ensure_home_volume
 
@@ -206,9 +191,12 @@ if (($# > 0)); then
   shift
 fi
 
+if [[ "$command" != "help" && "$command" != "-h" && "$command" != "--help" ]]; then
+  require_rootless_podman
+fi
+
 case "$command" in
   build|update)
-    require_rootless_podman
     build_image
     ;;
   enter|shell)
@@ -218,12 +206,13 @@ case "$command" in
     enter_environment none
     ;;
   install)
-    require_rootless_podman
-    install_packages "$@"
+    (($# > 0)) || die "Specify at least one package: arch-gaming install PKG..."
+    run_image_maintenance "${NAME}-pkg-$$" /usr/bin/pacman -S --needed --noconfirm "$@"
+    printf 'Installed packages into %s.\n' "$STATE_IMAGE"
     ;;
   upgrade)
-    require_rootless_podman
-    upgrade_image
+    run_image_maintenance "${NAME}-upgrade-$$" /usr/bin/pacman -Syu --noconfirm
+    printf 'Updated persistent image: %s\n' "$STATE_IMAGE"
     ;;
   reset-image)
     if podman image exists "$STATE_IMAGE"; then
@@ -235,9 +224,17 @@ case "$command" in
     fi
     ;;
   status)
-    podman image exists "$BASE_IMAGE" && printf 'Base image: %s\n' "$BASE_IMAGE" || true
-    podman image exists "$STATE_IMAGE" && printf 'State image: %s\n' "$STATE_IMAGE" || true
-    podman volume exists "$HOME_VOLUME" && podman volume inspect "$HOME_VOLUME" || printf 'HOME volume has not been created.\n'
+    if podman image exists "$BASE_IMAGE"; then
+      printf 'Base image: %s\n' "$BASE_IMAGE"
+    fi
+    if podman image exists "$STATE_IMAGE"; then
+      printf 'State image: %s\n' "$STATE_IMAGE"
+    fi
+    if podman volume exists "$HOME_VOLUME"; then
+      podman volume inspect "$HOME_VOLUME"
+    else
+      printf 'HOME volume has not been created.\n'
+    fi
     ;;
   destroy)
     if podman volume exists "$HOME_VOLUME"; then

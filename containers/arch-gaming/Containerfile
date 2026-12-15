@@ -12,7 +12,6 @@ RUN sed -i '/^\[multilib\]/,/^Include/ s/^#//' /etc/pacman.conf \
       cairo \
       cups \
       dbus \
-      fuse2 \
       gamescope \
       git \
       gtk3 \
