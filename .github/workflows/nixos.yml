@@ -476,7 +476,7 @@ jobs:
       # Keep the tool cache and swap so subsequent JavaScript actions and the
       # build runtime retain their normal execution environment.
       - name: Free disk space for NixOS build
-        uses: endersonmenezes/free-disk-space@24d3e2af1fe79ccdde8844605337a8835e20d012 # v4
+        uses: endersonmenezes/free-disk-space@4516616667e257a13e9a7738695253958f4bb4c6 # v4
         with:
           remove_android: true
           remove_dotnet: true
