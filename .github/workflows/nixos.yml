@@ -19,6 +19,8 @@ on:
       - "**/*.sh"
       - "flake.nix"
       - "flake.lock"
+      - "containers/**"
+      - "docs/arch-gaming.md"
       - ".github/workflows/nixos.yml"
       - ".github/workflows/update-flake-lock.yml"
   workflow_dispatch:
@@ -37,6 +39,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build-arch-gaming-image:
+    name: Build Arch gaming OCI image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build Arch gaming image
+        run: |
+          docker build --pull --progress=plain \
+            --file containers/arch-gaming/Containerfile \
+            --tag arch-gaming-ci \
+            containers/arch-gaming
+
+      - name: Smoke-test runtime and launcher dependencies
+        run: |
+          docker run --rm --entrypoint /usr/bin/bash arch-gaming-ci -lc '
+            id gamer &&
+            test -x /usr/bin/dbus-run-session &&
+            test -x /usr/bin/gamescope &&
+            test -e /usr/lib/libnss3.so &&
+            test -e /usr/lib/libgtk-3.so.0 &&
+            pacman -Q nss nspr gtk3 at-spi2-core gamescope lib32-vulkan-radeon
+          '
+
   validate:
     name: Validate Nix configuration
     runs-on: ubuntu-24.04
