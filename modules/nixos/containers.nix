@@ -19,10 +19,11 @@
 
   # A separate unprivileged account owns the gaming container's Podman storage.
   # It has no login password and no access to the workstation user's HOME.
-  users.groups.arch-gaming = { };
-  users.groups.render = { };
+  users = {
+    groups.arch-gaming = { };
+    groups.render = { };
 
-  users.users.arch-gaming = {
+    users.arch-gaming = {
     isNormalUser = true;
     hashedPassword = "!";
     group = "arch-gaming";
@@ -33,7 +34,8 @@
     autoSubUidGidRange = true;
     linger = true;
     extraGroups = [ "render" ];
-    description = "Dedicated rootless Podman account for isolated gaming";
+      description = "Dedicated rootless Podman account for isolated gaming";
+    };
   };
 
   # The Podman package ships this rootless user unit. It starts containers
