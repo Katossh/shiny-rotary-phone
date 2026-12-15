@@ -24,16 +24,16 @@
     groups.render = { };
 
     users.arch-gaming = {
-    isNormalUser = true;
-    hashedPassword = "!";
-    group = "arch-gaming";
-    home = "/var/lib/arch-gaming";
-    createHome = true;
-    homeMode = "0700";
-    shell = pkgs.bash;
-    autoSubUidGidRange = true;
-    linger = true;
-    extraGroups = [ "render" ];
+      isNormalUser = true;
+      hashedPassword = "!";
+      group = "arch-gaming";
+      home = "/var/lib/arch-gaming";
+      createHome = true;
+      homeMode = "0700";
+      shell = pkgs.bash;
+      autoSubUidGidRange = true;
+      linger = true;
+      extraGroups = [ "render" ];
       description = "Dedicated rootless Podman account for isolated gaming";
     };
   };
