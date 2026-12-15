@@ -24,7 +24,6 @@
 
   users.users.arch-gaming = {
     isNormalUser = true;
-    isHidden = true;
     hashedPassword = "!";
     group = "arch-gaming";
     home = "/var/lib/arch-gaming";
