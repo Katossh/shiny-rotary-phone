@@ -1,6 +1,10 @@
 _:
 
 {
+  # Restrict Transparent Huge Pages to memory regions that explicitly request
+  # them with MADV_HUGEPAGE; do not enable system-wide THP allocation.
+  boot.kernelParams = [ "transparent_hugepage=madvise" ];
+
   # Mount all of /tmp as tmpfs with an 8 GiB upper limit. This is a
   # capacity ceiling, not RAM reserved at boot; see user-configuration.md.
   boot.tmp = {
