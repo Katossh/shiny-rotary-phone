@@ -32,11 +32,18 @@ A persistent Tor SOCKS5 client using WebTunnel bridges is configured by the work
 ## DeepSeek Harness
 
 The Home Manager profile installs the `dsh` launcher for the pinned
-`@deepseek-ai/dsh@0.3.0-rc.2` npm release. The wrapper uses Nixpkgs' Node.js
-26 runtime (the upstream CLI requires Node.js `^24.22.3 || >=26.13.1`), so it
-does not depend on the workstation's default Node.js version. The npm package
-and its dependencies are downloaded into the user's npm cache on first launch;
-the upstream source tree is not vendored into this repository.
+`@deepseek-ai/dsh@0.3.0-rc.2` npm release. It uses the official Node.js
+`26.15.0` Linux x64 binary, pinned by SHA-256, inside a Nix FHS compatibility
+environment. The binary is deliberately not stripped or ELF-patched: the
+Harness `node-addon-require-builtin` native probe currently rejects a
+machine-code pattern emitted by Nixpkgs-built Node.js with GCC 16. The reported
+workaround is to run an official Node.js binary; see the
+[upstream diagnosis](https://github.com/deepseek-ai/deepseek-harness/discussions/11437).
+
+The Node.js runtime is separate from the workstation's Nixpkgs Node.js
+installation. The npm package and its dependencies are downloaded into the
+user's npm cache on first launch; the upstream source tree is not vendored
+into this repository.
 
 Start the local Web UI with:
 
@@ -51,10 +58,10 @@ service, open a firewall port, or add an automatic sandbox wrapper.
 **Security:** DeepSeek Harness is developer-preview software and has not
 undergone a security audit. It can execute model-generated commands and code,
 load third-party plugins, and access files, processes, credentials, and network
-resources available to the current user. The launcher runs with normal user
-permissions and does not isolate it from the host. Use trusted workspaces,
-review plugins and proposed commands, and prefer a disposable container or VM
-for untrusted tasks. See the upstream
+resources available to the current user. The FHS compatibility environment is
+not a security boundary and does not isolate DSH from the host. Use trusted
+workspaces, review plugins and proposed commands, and prefer a disposable
+container or VM for untrusted tasks. See the upstream
 [Safety notice](https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md).
 
 ## User configuration
