@@ -13,9 +13,11 @@ arch-gaming build
 arch-gaming enter
 ```
 
-The first command builds the Arch image. The second opens a shell as the
-unprivileged `gamer` user. The HOME is stored in the named Podman volume
-`arch-gaming-home`, not in a bind-mounted host directory.
+The first command builds the Arch image with the official multilib-enabled
+Arch base. The second opens a shell as the unprivileged `gamer` user. The HOME
+is stored in the named Podman volume `arch-gaming-home`, not in a bind-mounted
+host directory. For AppImages, use their `--appimage-extract-and-run` option;
+`/dev/fuse` is deliberately not exposed.
 
 Other commands:
 
