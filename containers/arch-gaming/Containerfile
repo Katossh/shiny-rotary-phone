@@ -7,7 +7,6 @@ RUN sed -i '/^\[multilib\]/,/^Include/ s/^#//' /etc/pacman.conf \
       alsa-plugins \
       atk \
       at-spi2-core \
-      base-devel \
       ca-certificates \
       cairo \
       cups \

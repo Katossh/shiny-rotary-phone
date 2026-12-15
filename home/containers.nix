@@ -6,8 +6,6 @@ let
     runtimeInputs = [
       pkgs.podman
       pkgs.coreutils
-      pkgs.gnugrep
-      pkgs.util-linux
     ];
     text = ''
       export ARCH_GAMING_CONTAINERFILE="${../containers/arch-gaming/Containerfile}"

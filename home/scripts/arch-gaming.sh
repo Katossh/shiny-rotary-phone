@@ -84,8 +84,6 @@ run_image_maintenance() {
     --network=bridge \
     --userns=keep-id:uid=1000,gid=1000 \
     --user 0:0 \
-    --cap-drop=ALL \
-    --security-opt=no-new-privileges \
     --pids-limit=1024 \
     "$image" "$@"; then
     podman rm "$temp_name" >/dev/null 2>&1 || true
