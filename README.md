@@ -29,6 +29,34 @@ Use [`install.sh`](./install.sh) for one-command deployment. See [`INSTALL.md`](
 
 A persistent Tor SOCKS5 client using WebTunnel bridges is configured by the workstation profile. Bridge lines are supplied locally rather than committed; see [`docs/tor-proxy.md`](./docs/tor-proxy.md) for setup and usage.
 
+## DeepSeek Harness
+
+The Home Manager profile installs the `dsh` launcher for the pinned
+`@deepseek-ai/dsh@0.3.0-rc.2` npm release. The wrapper uses Nixpkgs' Node.js
+26 runtime (the upstream CLI requires Node.js `^24.22.3 || >=26.13.1`), so it
+does not depend on the workstation's default Node.js version. The npm package
+and its dependencies are downloaded into the user's npm cache on first launch;
+the upstream source tree is not vendored into this repository.
+
+Start the local Web UI with:
+
+```sh
+dsh web
+```
+
+The upstream default is `127.0.0.1:3080`; `dsh web --no-open` starts it
+without opening a browser. This configuration does not create a system
+service, open a firewall port, or add an automatic sandbox wrapper.
+
+**Security:** DeepSeek Harness is developer-preview software and has not
+undergone a security audit. It can execute model-generated commands and code,
+load third-party plugins, and access files, processes, credentials, and network
+resources available to the current user. The launcher runs with normal user
+permissions and does not isolate it from the host. Use trusted workspaces,
+review plugins and proposed commands, and prefer a disposable container or VM
+for untrusted tasks. See the upstream
+[Safety notice](https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md).
+
 ## User configuration
 
 Personal appearance and selected desktop preferences are managed in

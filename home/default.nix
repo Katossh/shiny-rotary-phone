@@ -37,6 +37,16 @@
       kalker
       wl-clipboard
 
+      # DeepSeek Harness CLI. It requires Node.js >= 26.13.1; keep its
+      # runtime independent of the workstation's default Node.js version.
+      (writeShellApplication {
+        name = "dsh";
+        runtimeInputs = [ nodejs_26 ];
+        text = ''
+          exec npx --yes @deepseek-ai/dsh@0.3.0-rc.2 "$@"
+        '';
+      })
+
       # Copy the declarative Russia-direct routing rules to the Wayland
       # clipboard for import through v2rayN's Routing Settings UI.
       (writeShellScriptBin "v2rayn-ru-routing" ''
