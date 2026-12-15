@@ -16,7 +16,8 @@ arch-gaming enter
 ```
 
 The first command builds the official Arch multilib-enabled image. The second
-opens a shell as the unprivileged `gamer` user. The HOME is stored in the
+opens a shell as the unprivileged `gamer` user with networking disabled by
+default. Use `arch-gaming online` only when the game needs network access. The HOME is stored in the
 named Podman volume `arch-gaming-home`, not in a bind-mounted host directory.
 
 Other commands:
@@ -25,6 +26,7 @@ Other commands:
 arch-gaming install steam
 arch-gaming upgrade
 arch-gaming offline
+arch-gaming online
 arch-gaming copy-in ~/Downloads/game.AppImage /home/gamer/
 arch-gaming status
 arch-gaming reset-image
@@ -33,7 +35,8 @@ arch-gaming destroy
 
 - `install` installs packages into a customized image.
 - `upgrade` runs `pacman -Syu` against the customized image.
-- `offline` starts with `--network=none`.
+- `enter` and `offline` start with `--network=none`.
+- `online` uses Podman's isolated bridge network for online games.
 - `copy-in` explicitly transfers one host file into a running session; it
   does not create a shared host directory.
 - `reset-image` discards package changes but preserves the HOME volume.
@@ -92,10 +95,10 @@ available. No CPU or memory quota is imposed. Namespace and container
 overhead should be negligible for gaming compared with a VM; there is no
 emulated GPU.
 
-The normal `enter` command uses Podman's isolated bridge network for online
-games. This is not the host network namespace, but online workloads can still
-reach external services and may be able to reach LAN services through NAT.
-Use `arch-gaming offline` for games that do not need networking.
+The default `enter` command uses `--network=none`. The opt-in `online`
+command uses Podman's isolated bridge network. This is not the host network
+namespace, but online workloads can still reach external services and may be
+able to reach LAN services through NAT.
 
 ## Boundaries and limitations
 
