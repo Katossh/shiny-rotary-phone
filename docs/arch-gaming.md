@@ -12,12 +12,14 @@ from the Niri Wayland session:
 
 ```sh
 arch-gaming build
-arch-gaming enter
+arch-gaming run
 ```
 
 The first command builds the official Arch multilib-enabled image. The second
-opens a shell as the unprivileged `gamer` user with networking disabled by
-default. Use `arch-gaming online` only when the game needs network access.
+starts an interactive container session as the unprivileged `gamer` user with
+networking disabled by default. Use `arch-gaming online` only when the game
+needs network access. `arch-gaming` without a subcommand is equivalent to
+`arch-gaming run`.
 The HOME is stored in the named Podman volume `arch-gaming-home`, not in a
 bind-mounted host directory.
 
@@ -26,7 +28,7 @@ Other commands:
 ```sh
 arch-gaming install steam
 arch-gaming upgrade
-arch-gaming offline
+arch-gaming run
 arch-gaming online
 arch-gaming copy-in ~/Downloads/game.AppImage /home/gamer/
 arch-gaming status
