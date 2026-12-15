@@ -7,10 +7,10 @@ readonly GAMING_HOME="/var/lib/arch-gaming"
 readonly BASE_IMAGE="localhost/arch-gaming:base"
 readonly STATE_IMAGE="localhost/arch-gaming:state"
 readonly RENDER_NODE="${ARCH_GAMING_RENDER_NODE:-/dev/dri/renderD128}"
-readonly PODMAN_BIN
 readonly SETFACL_BIN="${ARCH_GAMING_SETFACL}"
 
 PODMAN_BIN="$(command -v podman)"
+readonly PODMAN_BIN
 GAMING_UID="$(id -u "$GAMING_USER" 2>/dev/null)" ||
   { printf 'arch-gaming: system user %s is missing; apply the NixOS configuration first.\n' "$GAMING_USER" >&2; exit 1; }
 readonly GAMING_UID
@@ -141,7 +141,7 @@ grant_acl() {
 cleanup_acl() {
   local path
   for path in "${ACL_PATHS[@]}"; do
-    if ! sudo -n "$SETFACL_BIN" -x "u:$GAMING_USER" "$path" 2>/dev/null; then
+    if ! sudo "$SETFACL_BIN" -x "u:$GAMING_USER" "$path" 2>/dev/null; then
       printf 'arch-gaming: could not revoke temporary ACL on %s; it will disappear when the desktop session ends.\n' "$path" >&2
     fi
   done

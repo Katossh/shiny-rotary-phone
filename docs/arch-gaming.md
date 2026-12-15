@@ -69,8 +69,9 @@ At launch, the wrapper temporarily grants the dedicated account ACL access to
 the specific Wayland/PipeWire socket files and execute-only traversal of their
 parent runtime directories. It removes those ACL entries when the session
 ends; if the process is killed before cleanup, the entries disappear when the
-desktop runtime directory is removed at logout. The host D-Bus socket is never
-granted.
+desktop runtime directory is removed at logout. Cleanup may ask for sudo
+authorization again if the cached ticket expired during a long gaming session.
+The host D-Bus socket is never granted.
 
 Wayland and PipeWire are still IPC interfaces exposed to the container; they
 are necessary for desktop presentation and sound. PipeWire access may include
