@@ -124,14 +124,14 @@ jobs:
 
       - name: Build Arch gaming launcher
         run: |
-          username="$(nix eval --raw \\
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.starforge.user.username" \\
-            --no-update-lock-file \\
+          username="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.starforge.user.username" \
+            --no-update-lock-file \
             --accept-flake-config)"
-          gaming_drv="$(nix eval --raw \\
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.home-manager.users.\\\"$username\\\".home.packages" \\
-            --apply 'packages: (builtins.head (builtins.filter (package: package.name == "arch-gaming") packages)).drvPath' \\
-            --no-update-lock-file \\
+          gaming_drv="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.home-manager.users.\"$username\".home.packages" \
+            --apply 'packages: (builtins.head (builtins.filter (package: package.name == "arch-gaming") packages)).drvPath' \
+            --no-update-lock-file \
             --accept-flake-config)"
           nix build "$gaming_drv" --no-link --no-update-lock-file --accept-flake-config
 
