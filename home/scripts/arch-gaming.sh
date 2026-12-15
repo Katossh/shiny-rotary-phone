@@ -27,7 +27,7 @@ Usage: arch-gaming <command>
 
 Commands:
   build             Build/update the clean Arch base image.
-  run               Start an interactive session (networking disabled by default).
+  run               Start an interactive session with networking disabled.
   enter             Alias for run.
   online            Start the same environment with isolated bridge networking.
   offline           Alias for run.
@@ -272,7 +272,7 @@ copy_into_session() {
 
   [[ -f "$source" ]] || die "Source file not found: $source"
   podman container exists "${NAME}-session" ||
-    die "No active gaming session. Run arch-gaming enter first."
+    die "No active gaming session. Run arch-gaming run first."
 
   sudo install -d -o "$GAMING_USER" -g "$GAMING_USER" -m 0700 "$GAMING_HOME/inbox"
   sudo install -o "$GAMING_USER" -g "$GAMING_USER" -m 0600 -- "$source" "$staging"
