@@ -28,7 +28,7 @@ Other commands:
 ```sh
 arch-gaming install steam
 arch-gaming upgrade
-arch-gaming run
+arch-gaming offline
 arch-gaming online
 arch-gaming copy-in ~/Downloads/game.AppImage /home/gamer/
 arch-gaming status
@@ -38,7 +38,7 @@ arch-gaming destroy
 
 - `install` installs packages into a customized image.
 - `upgrade` runs `pacman -Syu` against the customized image.
-- `enter` and `offline` start with `--network=none`.
+- `run`, `enter`, and `offline` start with `--network=none`.
 - `online` uses Podman's isolated bridge network for online games.
 - `copy-in` explicitly transfers one host file into a running session; it
   does not create a shared host directory.
