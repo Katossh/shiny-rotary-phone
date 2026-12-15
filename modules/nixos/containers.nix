@@ -23,8 +23,9 @@
   users.groups.render = { };
 
   users.users.arch-gaming = {
-    isSystemUser = true;
+    isNormalUser = true;
     isHidden = true;
+    hashedPassword = "!";
     group = "arch-gaming";
     home = "/var/lib/arch-gaming";
     createHome = true;

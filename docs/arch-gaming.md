@@ -1,7 +1,7 @@
 # Isolated Arch gaming environment
 
 The `arch-gaming` command runs a plain rootless Podman container under a
-**dedicated NixOS system account named `arch-gaming`**. It does not use
+**dedicated, password-locked NixOS user named `arch-gaming`**. It does not use
 Distrobox: Distrobox is designed for host integration and normally bind-mounts
 host directories and desktop services.
 
