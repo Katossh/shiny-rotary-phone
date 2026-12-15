@@ -48,6 +48,7 @@ let
     targetPkgs = _: [
       dshNode
       pkgs.cacert
+      pkgs.xdg-utils
     ];
     runScript = "${dshNode}/bin/npx";
   };
