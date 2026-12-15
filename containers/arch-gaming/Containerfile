@@ -1,8 +1,7 @@
 FROM quay.io/archlinux/archlinux:multilib-devel
 
-# Enable multilib for 32-bit game runtimes and Proton/Wine compatibility.
-RUN sed -i '/^\[multilib\]/,/^Include/ s/^#//' /etc/pacman.conf \
-    && pacman -Syu --noconfirm --needed \
+# The official multilib-devel image already enables the multilib repository.
+RUN pacman -Syu --noconfirm --needed \
       alsa-lib \
       alsa-plugins \
       atk \
