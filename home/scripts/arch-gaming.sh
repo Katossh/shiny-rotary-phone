@@ -63,15 +63,17 @@ ensure_home_volume() {
 
   if ! podman volume exists "$HOME_VOLUME"; then
     podman volume create "$HOME_VOLUME" >/dev/null
-    # A new named volume is root-owned. Set only its top-level directory to
-    # the fixed in-container gamer UID; no host directory is mounted here.
-    podman run --rm \
-      --network=none \
-      --userns=keep-id:uid=1000,gid=1000 \
-      --user 0:0 \
-      --volume "$HOME_VOLUME:/home/gamer" \
-      "$image" /usr/bin/chown 1000:1000 /home/gamer
   fi
+
+  # A new named volume is root-owned. Set only its top-level directory to
+  # the fixed in-container gamer UID; this is cheap and also repairs an
+  # interrupted first-time initialization.
+  podman run --rm \
+    --network=none \
+    --userns=keep-id:uid=1000,gid=1000 \
+    --user 0:0 \
+    --volume "$HOME_VOLUME:/home/gamer" \
+    "$image" /usr/bin/chown 1000:1000 /home/gamer
 }
 
 run_image_maintenance() {
