@@ -169,9 +169,9 @@ enter_environment() {
 
   [[ -c "$RENDER_NODE" ]] ||
     die "GPU render node not found: $RENDER_NODE"
-  as_gaming test -r "$RENDER_NODE" &&
-    as_gaming test -w "$RENDER_NODE" ||
+  if ! as_gaming test -r "$RENDER_NODE" || ! as_gaming test -w "$RENDER_NODE"; then
     die "$GAMING_USER cannot access $RENDER_NODE. Check its render-group membership."
+  fi
 
   require_rootless_podman
   image="$(current_image)"
@@ -266,7 +266,8 @@ copy_into_session() {
   (($# == 2)) || die "Usage: arch-gaming copy-in SOURCE_FILE /path/inside/container"
   local source="$1"
   local destination="$2"
-  local staging="$GAMING_HOME/inbox/$(basename "$source")"
+  local staging
+  staging="$GAMING_HOME/inbox/$(basename -- "$source")"
 
   [[ -f "$source" ]] || die "Source file not found: $source"
   podman container exists "${NAME}-session" ||
