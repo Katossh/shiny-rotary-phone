@@ -119,6 +119,19 @@ jobs:
             --accept-flake-config \
             --show-trace
 
+      - name: Build DeepSeek Harness launcher
+        run: |
+          username="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.starforge.user.username" \
+            --no-update-lock-file \
+            --accept-flake-config)"
+          dsh_drv="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.home-manager.users.\"$username\".home.packages" \
+            --apply 'packages: (builtins.head (builtins.filter (package: package.name == "dsh") packages)).drvPath' \
+            --no-update-lock-file \
+            --accept-flake-config)"
+          nix build "$dsh_drv" --no-link --no-update-lock-file --accept-flake-config
+
       - name: Build pinned Xray core
         run: |
           xray_version="$(nix eval --raw \
