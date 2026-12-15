@@ -17,8 +17,9 @@ arch-gaming enter
 
 The first command builds the official Arch multilib-enabled image. The second
 opens a shell as the unprivileged `gamer` user with networking disabled by
-default. Use `arch-gaming online` only when the game needs network access. The HOME is stored in the
-named Podman volume `arch-gaming-home`, not in a bind-mounted host directory.
+default. Use `arch-gaming online` only when the game needs network access.
+The HOME is stored in the named Podman volume `arch-gaming-home`, not in a
+bind-mounted host directory.
 
 Other commands:
 
