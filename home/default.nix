@@ -152,8 +152,12 @@ in
     # Install the OpenCode 2 terminal coding agent from the pinned Nixpkgs input.
     opencode.enable = true;
 
-    # Install Hermes Agent's CLI without enabling its gateway service.
-    hermes-agent.enable = true;
+    # Install Hermes Agent's CLI and native Desktop GUI without enabling
+    # its gateway service. Both interfaces share the same ~/.hermes state.
+    hermes-agent = {
+      enable = true;
+      desktop.enable = true;
+    };
 
     # Use Nixpkgs' rust-analyzer wrapper, which supplies the matching Rust
     # standard-library sources through RUST_SRC_PATH. Zed otherwise may download

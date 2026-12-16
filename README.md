@@ -799,8 +799,14 @@ in `flake.lock`.
   normal terminal sessions. Authenticate interactively with `gh auth login`;
   credentials are not stored in this repository.
 
-OpenCode CLI/Desktop, `gemini-cli`, Antigravity CLI/IDE, DeepSeek Harness
-(`dsh`), and Hermes Agent are not part of this configuration.
+OpenCode CLI/Desktop, `gemini-cli`, and Antigravity CLI/IDE are not part of this
+configuration. DeepSeek Harness is installed through the `dsh` launcher
+described above. Hermes Agent's CLI and native Desktop GUI are installed
+through the upstream Home Manager module. The GUI shares the CLI's
+`~/.hermes` configuration, credentials, sessions, skills, and memory; its
+Electron application is built from source by Nix, so the first system build
+has a substantially larger closure than a CLI-only installation. The Hermes
+gateway service remains disabled.
 
 ## CI and build caching
 
