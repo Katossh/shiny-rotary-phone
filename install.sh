@@ -366,7 +366,7 @@ run_switch() {
 
   # nixos-rebuild builds the complete toplevel before activating it. A failed
   # evaluation or build therefore leaves the currently active generation intact.
-  nixos-rebuild "$MODE" --flake "path:$REPO_DIR#$HOST_NAME" --show-trace
+  nixos-rebuild "$MODE" --flake "path:$REPO_DIR#$HOST_NAME" --show-trace --fallback
 
   log "NixOS $MODE completed."
   if [[ "$MODE" == "test" ]]; then
