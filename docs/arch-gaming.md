@@ -12,12 +12,14 @@ from the Niri Wayland session:
 
 ```sh
 arch-gaming build
-arch-gaming enter
+arch-gaming run
 ```
 
 The first command builds the official Arch multilib-enabled image. The second
-opens a shell as the unprivileged `gamer` user with networking disabled by
-default. Use `arch-gaming online` only when the game needs network access.
+starts an interactive container session as the unprivileged `gamer` user with
+networking disabled by default. Use `arch-gaming online` only when the game
+needs network access. `arch-gaming` without a subcommand is equivalent to
+`arch-gaming run`.
 The HOME is stored in the named Podman volume `arch-gaming-home`, not in a
 bind-mounted host directory.
 
@@ -36,7 +38,7 @@ arch-gaming destroy
 
 - `install` installs packages into a customized image.
 - `upgrade` runs `pacman -Syu` against the customized image.
-- `enter` and `offline` start with `--network=none`.
+- `run`, `enter`, and `offline` start with `--network=none`.
 - `online` uses Podman's isolated bridge network for online games.
 - `copy-in` explicitly transfers one host file into a running session; it
   does not create a shared host directory.

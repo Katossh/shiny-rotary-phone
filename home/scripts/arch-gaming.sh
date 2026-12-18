@@ -27,9 +27,10 @@ Usage: arch-gaming <command>
 
 Commands:
   build             Build/update the clean Arch base image.
-  enter             Open the persistent gaming HOME with networking disabled.
-  online            Open the same environment with isolated bridge networking.
-  offline           Alias for enter.
+  run               Start an interactive session with networking disabled.
+  enter             Alias for run.
+  online            Start the same environment with isolated bridge networking.
+  offline           Alias for run.
   install PKG...    Install packages into the persistent Arch image.
   upgrade           Upgrade the persistent Arch image with pacman -Syu.
   copy-in FILE PATH Copy one file into a running gaming session.
@@ -271,7 +272,7 @@ copy_into_session() {
 
   [[ -f "$source" ]] || die "Source file not found: $source"
   podman container exists "${NAME}-session" ||
-    die "No active gaming session. Run arch-gaming enter first."
+    die "No active gaming session. Run arch-gaming run first."
 
   sudo install -d -o "$GAMING_USER" -g "$GAMING_USER" -m 0700 "$GAMING_HOME/inbox"
   sudo install -o "$GAMING_USER" -g "$GAMING_USER" -m 0600 -- "$source" "$staging"
@@ -282,7 +283,7 @@ copy_into_session() {
   sudo rm -f -- "$staging"
 }
 
-command="${1:-enter}"
+command="${1:-run}"
 if (($# > 0)); then
   shift
 fi
@@ -300,7 +301,7 @@ case "$command" in
   build|update)
     build_image
     ;;
-  enter|shell|offline)
+  run|enter|shell|offline)
     enter_environment none
     ;;
   online)
