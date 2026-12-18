@@ -88,6 +88,8 @@ in
       localsend
       kalker
       wl-clipboard
+      opencode-desktop
+      claude-code
 
       # DeepSeek Harness CLI. Its native require-builtin probe rejects the
       # machine-code shape emitted by Nixpkgs-built Node.js (GCC 16). Run the
