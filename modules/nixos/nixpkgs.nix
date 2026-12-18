@@ -11,6 +11,7 @@
       "discord"
       "discord-unwrapped"
       "claude-code"
+      "claude-desktop"
       "osu-lazer-bin"
       "steam"
       "steam-original"
