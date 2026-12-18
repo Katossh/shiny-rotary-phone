@@ -10,6 +10,7 @@
       "code"
       "discord"
       "discord-unwrapped"
+      "claude-code"
       "osu-lazer-bin"
       "steam"
       "steam-original"
