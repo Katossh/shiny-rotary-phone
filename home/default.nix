@@ -156,6 +156,11 @@ in
     # its gateway service. Both interfaces share the same ~/.hermes state.
     hermes-agent = {
       enable = true;
+      # Upstream still stamps Nix builds as 0.0.0; keep the install stamp
+      # aligned with the v1.0.7 source so requires_hermes checks work.
+      package = inputs.hermes-agent.packages.${pkgs.system}.default.override {
+        version = "1.0.7";
+      };
       desktop.enable = true;
     };
 
