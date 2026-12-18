@@ -28,10 +28,12 @@ _:
       extra-substituters = [
         "https://cache.lantian.pub/lantian"
         "https://noctalia.cachix.org"
+        "https://danielbodart.cachix.org"
       ];
       extra-trusted-public-keys = [
         "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+        "danielbodart.cachix.org-1:751qv4GxLFJCThWMEw1WL6kUqY0DpF6oqPqsLKnnEwU="
       ];
     };
 
