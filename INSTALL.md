@@ -93,10 +93,14 @@ sudo ./install.sh
 ~~~
 
 The script refreshes and validates the hardware configuration first,
-then runs \`nixos-rebuild switch\` against the local flake directory. It uses a
-\`path:\` flake reference so Nix evaluates the working tree directly, including
-the refreshed hardware file. Nix builds the new generation before activating
-it. The existing \`flake.lock\` is used; dependencies are not deliberately
+then runs \`nixos-rebuild switch\` against the local flake directory with Nix's
+\`--fallback\` option. If a binary-cache substitute cannot be downloaded, Nix
+tries to build that dependency locally instead of aborting immediately. This
+can make a rebuild substantially slower, and it cannot fix unavailable source
+downloads or invalid derivations. The installer uses a \`path:\` flake reference
+so Nix evaluates the working tree directly, including the refreshed hardware
+file. Nix builds the new generation before activating it. The existing
+\`flake.lock\` is used; dependencies are not deliberately
 updated as part of installation.
 
 For a temporary activation that does not change the default boot generation:
