@@ -6,16 +6,22 @@
       "https://cache.lantian.pub/lantian"
       "https://noctalia.cachix.org"
       "https://ezkea.cachix.org"
+      "https://danielbodart.cachix.org"
     ];
     extra-trusted-public-keys = [
       "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       "ezkea.cachix.org-1:ioBmUbJTZIKsHmWWXPe1FSFbeVe+afhfgqgTSNd34eI="
+      "danielbodart.cachix.org-1:751qv4GxLFJCThWMEw1WL6kUqY0DpF6oqPqsLKnnEwU="
     ];
   };
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    # Official Anthropic Linux desktop app, repackaged for NixOS.
+    # Keep its own nixpkgs pin to reuse the publisher's Cachix builds.
+    claude-desktop.url = "github:danielbodart/claude-desktop";
 
     # Manage Flatpak applications declaratively.
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
