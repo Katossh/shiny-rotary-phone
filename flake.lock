@@ -1,23 +1,5 @@
 {
   "nodes": {
-    "claude-desktop": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_4"
-      },
-      "locked": {
-        "lastModified": 1797241733,
-        "narHash": "sha256-sJea/9jBL39vsNYIdQ76z442cQ7YJ+86dPUG9Amag4M=",
-        "owner": "danielbodart",
-        "repo": "claude-desktop",
-        "rev": "141e507978ad75f12a30148137c5a504cf01f2a8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "danielbodart",
-        "repo": "claude-desktop",
-        "type": "github"
-      }
-    },
     "flake-compat_2": {
       "flake": false,
       "locked": {
@@ -351,22 +333,6 @@
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
       }
     },
-    "nixpkgs_4": {
-      "locked": {
-        "lastModified": 1796961681,
-        "narHash": "sha256-qKfKNbrQdLlr6oLhAnLBy0DauTxLahtUDAolnDLX+2s=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "d80303f81960ce9fb2a936d5346dc2d84b847b6f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-26.05",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1795928076,
@@ -411,8 +377,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_2",
         "noctalia": "noctalia",
-        "terminal-dotfiles": "terminal-dotfiles",
-        "claude-desktop": "claude-desktop"
+        "terminal-dotfiles": "terminal-dotfiles"
       }
     },
     "terminal-dotfiles": {

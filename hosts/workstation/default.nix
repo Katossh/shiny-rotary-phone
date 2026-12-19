@@ -78,7 +78,6 @@
     ../../modules/nixos/audio.nix
     ../../modules/nixos/fonts.nix
     ../../modules/nixos/desktop.nix
-    ../../modules/nixos/claude-desktop.nix
     ../../modules/nixos/development.nix
     ../../modules/nixos/media.nix
     ../../modules/nixos/gaming.nix
