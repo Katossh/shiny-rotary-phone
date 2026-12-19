@@ -437,6 +437,32 @@ The Home Manager Niri module validates the generated KDL during the system
 build. This validates syntax, not whether a physical connector or mode exists
 on hardware that is not attached during the build.
 
+### RGB lighting control
+
+OpenRGB is installed system-wide through
+`services.hardware.openrgb.enable = true` in
+`modules/nixos/hardware.nix`. The workstation sets
+`services.hardware.openrgb.motherboard = "amd"`; the NixOS module installs
+OpenRGB's udev rules, loads the required I2C kernel modules, and starts its
+local SDK server on port 6742.
+
+After applying the system generation, launch the GUI with:
+
+```sh
+openrgb
+```
+
+Select the Kingston memory device and set its LED zone to the Static mode
+with color `000000` (black) to turn its lighting off. Detection and persistent
+off-state behavior depend on the exact DIMM/controller revision. If the RAM
+does not appear, inspect `openrgb --list-devices` and the OpenRGB logs; not
+every Kingston FURY revision is supported.
+
+The repository change is declarative; it does not activate a system
+generation. Apply it through the normal `nixcfg switch` workflow, then
+verify with `openrgb --list-devices` and
+`systemctl status openrgb.service`.
+
 ### Hardware ownership
 
 - `hosts/workstation/hardware.nix` contains this host's AMD CPU/GPU modules,

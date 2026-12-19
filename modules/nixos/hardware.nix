@@ -16,6 +16,13 @@
     };
   };
 
+  # OpenRGB provides the GUI/CLI, udev rules, and local SDK server for RGB control.
+  # This workstation uses an AMD platform; the module also enables its I2C support.
+  services.hardware.openrgb = {
+    enable = true;
+    motherboard = "amd";
+  };
+
   # Firmware updates are offered only for devices supported by LVFS/fwupd.
   services.fwupd.enable = true;
 
