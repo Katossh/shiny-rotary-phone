@@ -64,13 +64,6 @@ workspaces, review plugins and proposed commands, and prefer a disposable
 container or VM for untrusted tasks. See the upstream
 [Safety notice](https://github.com/deepseek-ai/deepseek-harness/blob/master/SAFETY.md).
 
-## Claude Desktop
-
-The workstation installs Anthropic's Claude Desktop Linux app, including its
-Claude Code desktop tab. The separate `claude-code` terminal CLI remains
-available as well. See [docs/claude-desktop.md](./docs/claude-desktop.md) for
-the NixOS packaging and runtime details.
-
 ## User configuration
 
 Personal appearance and selected desktop preferences are managed in
