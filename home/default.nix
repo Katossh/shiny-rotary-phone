@@ -6,9 +6,9 @@
 }:
 
 let
-  # Keep the Hermes Nix install stamp aligned with the pinned v1.0.7 source.
+  # Keep the Hermes Nix install stamp aligned with the pinned v1.0.8 source.
   hermesPackage = inputs.hermes-agent.packages.${pkgs.system}.default.override {
-    version = "1.0.7";
+    version = "1.0.8";
   };
 
   # The upstream require-builtin addon currently cannot decode the getter
@@ -154,6 +154,9 @@ in
     package = hermesPackage;
     gateway.enable = false;
     settings = {
+      # Large local-model prompts can spend hours in prefill before the first token.
+      # Allow up to eight hours before treating a silent local stream as stale.
+      agent.local_stream_stale_timeout = 28800;
       terminal.backend = "local";
 
       # Local llama-server is OpenAI Chat Completions-compatible and needs no
@@ -167,6 +170,11 @@ in
       # Retire the one-shot legacy custom_providers list after moving Qwen
       # into the durable providers mapping above.
       custom_providers = [ ];
+    };
+
+    # Keep the HTTP stream alive slightly longer than the local prefill watchdog.
+    environment = {
+      HERMES_STREAM_READ_TIMEOUT = "32400";
     };
   };
 
