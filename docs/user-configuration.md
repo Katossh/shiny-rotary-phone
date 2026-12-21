@@ -60,6 +60,41 @@ Both downloads are intentional upstream integration points, not NixOS package
 management. Review or pin them separately if you require a fully offline or
 byte-reproducible user environment.
 
+## Hermes Agent
+
+The Hermes CLI and native Desktop application are installed declaratively by
+Home Manager through `programs.hermes-agent` in `home/default.nix`. The
+package remains pinned to the `hermes-agent` flake input (currently v1.0.7),
+so updating the executable is still a Nix operation.
+
+Hermes' **runtime state and configuration are not managed by Home Manager**.
+The `services.hermes-agent` module is deliberately left disabled: enabling it
+would render `~/.hermes/config.yaml`, create a `.managed` marker, and make
+Hermes CLI configuration writes refuse to run. The repository does not start
+the Hermes gateway or backend service. Hermes itself owns
+`~/.hermes/config.yaml`, credentials, sessions, memories, and other runtime
+state, so normal commands such as `hermes config set` can update the config.
+
+After applying this ownership change for the first time, remove the stale
+marker left by the former Home Manager activation:
+
+```sh
+rm -f ~/.hermes/.managed
+```
+
+Open a new terminal and restart Hermes Desktop. Existing `config.yaml` and
+the provider settings already stored there are preserved; Home Manager will
+no longer merge or rewrite them on activation.
+
+The distinction is intentional:
+
+- Change Hermes runtime settings with `hermes config` or by editing
+  `~/.hermes/config.yaml`.
+- Update the Hermes CLI/Desktop package by updating the pinned
+  `hermes-agent` flake input and rebuilding the Home Manager generation.
+  Removing runtime-config ownership does not make the Nix-installed binary
+  self-updating.
+
 ## Network proxy client
 
 The **v2rayN** GUI (`pkgs.v2rayn`) and Xray core (`pkgs.xray`) are

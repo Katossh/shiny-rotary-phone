@@ -147,28 +147,10 @@ in
 
   };
 
-  # Home Manager owns Hermes' config.yaml. No gateway or backend daemon is
-  # started; this only applies the settings shared by the CLI and Desktop app.
-  services.hermes-agent = {
-    enable = true;
-    package = hermesPackage;
-    gateway.enable = false;
-    settings = {
-      terminal.backend = "local";
-
-      # Local llama-server is OpenAI Chat Completions-compatible and needs no
-      # external API key. Keep the provider name stable for existing model routes.
-      providers."qwen4-35b-a3b-iq3_xss" = {
-        name = "Qwen4 35B A3B IQ3_XSS";
-        api = "http://127.0.0.1:1234/v1";
-        transport = "chat_completions";
-      };
-
-      # Retire the one-shot legacy custom_providers list after moving Qwen
-      # into the durable providers mapping above.
-      custom_providers = [ ];
-    };
-  };
+  # Hermes' CLI and Desktop are installed declaratively, but its runtime
+  # configuration and state remain user-managed under ~/.hermes. Deliberately
+  # do not enable services.hermes-agent: that module writes config.yaml and a
+  # .managed marker, preventing normal Hermes CLI config edits.
 
   programs = {
     yazi = {
@@ -181,8 +163,9 @@ in
     # Install the OpenCode 2 terminal coding agent from the pinned Nixpkgs input.
     opencode.enable = true;
 
-    # Install Hermes Agent's CLI and native Desktop GUI without enabling
-    # its gateway service. Both interfaces share the same ~/.hermes state.
+    # Install the pinned Hermes CLI and native Desktop GUI. The package is
+    # still managed by Nix, while ~/.hermes/config.yaml and runtime state are
+    # left to Hermes itself.
     hermes-agent = {
       enable = true;
       # Upstream still stamps Nix builds as 0.0.0; keep the install stamp
