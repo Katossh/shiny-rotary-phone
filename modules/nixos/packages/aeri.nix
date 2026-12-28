@@ -84,16 +84,18 @@ stdenv.mkDerivation rec {
   # the executable's DT_NEEDED list. GStreamer plugins are added by the GApps hook.
   preFixup = ''
     gappsWrapperArgs+=(
-      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [
-        libGL
-        libx11
-        libxkbcommon
-        libxcursor
-        libxi
-        libxrandr
-        vulkan-loader
-        wayland
-      ]}"
+      --prefix LD_LIBRARY_PATH : "${
+        lib.makeLibraryPath [
+          libGL
+          libx11
+          libxkbcommon
+          libxcursor
+          libxi
+          libxrandr
+          vulkan-loader
+          wayland
+        ]
+      }"
       --suffix PATH : "${lib.makeBinPath [ pulseaudio ]}"
     )
   '';
