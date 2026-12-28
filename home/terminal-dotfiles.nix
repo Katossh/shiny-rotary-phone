@@ -7,6 +7,14 @@
 }:
 
 {
+  # Keep the upstream tmux configuration intact while overriding only its
+  # automatic session-restore policy through dots' supported per-file override.
+  # This retains tmux-resurrect for deliberate/manual restores.
+  home.file.".config/dots/overrides/tmux.conf.local".text = ''
+    source-file "${inputs.terminal-dotfiles}/config/terminal/tmux/.tmux.conf.local"
+    set -g @continuum-restore 'off'
+  '';
+
   # terminal-dotfiles owns its complete configuration lifecycle. Home Manager
   # only invokes its native installer; it does not parse manifests, rewrite
   # shell files, or recreate theme/plugin links itself.
