@@ -138,12 +138,11 @@ in
             "open-on-workspace" = "5";
           };
         }
-        # Workspaces 1–5 are persistent; Niri supplies an additional dynamic workspace at the end.
+        # Workspaces 1–4 are persistent; workspace 5 and the trailing empty workspace stay dynamic.
         { workspace._args = [ "1" ]; }
         { workspace._args = [ "2" ]; }
         { workspace._args = [ "3" ]; }
         { workspace._args = [ "4" ]; }
-        { workspace._args = [ "5" ]; }
         {
           # Games: Steam and its game windows, osu!, and Genshin/Anime Game Launcher.
           window-rule = {
