@@ -129,6 +129,15 @@ in
       # Repeated top-level KDL nodes must use root _children.
       # Output nodes are generated from starforge.user.desktop.monitors.
       _children = monitorOutputNodes ++ [
+        # Start Aeri with the Niri session; its window rule places it on workspace 5.
+        { "spawn-at-startup"._args = [ "ytm-rs" ]; }
+        # Keep Aeri on the dedicated music workspace.
+        {
+          window-rule = {
+            match._props."app-id" = "^ytm-rs$";
+            "open-on-workspace" = "5";
+          };
+        }
         # Workspaces 1–5 are persistent; Niri supplies an additional dynamic workspace at the end.
         { workspace._args = [ "1" ]; }
         { workspace._args = [ "2" ]; }
