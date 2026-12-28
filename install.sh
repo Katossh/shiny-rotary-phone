@@ -326,6 +326,64 @@ check_secure_boot_keys() {
   fi
 }
 
+# Provision the private NvChad config after Home Manager has activated.
+# The normal Home Manager activation is non-interactive and intentionally skips
+# a missing private checkout. Run dots as the configured user here so GitHub
+# credentials and the user's Git config are available, without running Git as
+# root or making a failed private clone roll back a successful NixOS switch.
+provision_nvchad_config() {
+  local username="$1"
+  local home_dir="/home/$username"
+  local dots_source bash_path env_path user_path
+
+  require_command runuser
+  require_command bash
+  require_command env
+
+  if [[ ! -d "$home_dir" ]]; then
+    warn "Cannot provision NvChad because the configured home directory is missing: $home_dir"
+    return 0
+  fi
+
+  dots_source="$(
+    nix eval --raw --impure --expr \
+      "toString (builtins.getFlake \"path://$REPO_DIR\").inputs.terminal-dotfiles.outPath" \
+      2>/dev/null
+  )" || {
+    warn "Could not resolve the flake-pinned terminal-dotfiles source; skipping NvChad provisioning."
+    return 0
+  }
+
+  [[ "$dots_source" == /nix/store/* && -x "$dots_source/bin/dots" ]] || {
+    warn "The pinned terminal-dotfiles installer was not found at the evaluated source path; skipping NvChad provisioning."
+    return 0
+  }
+
+  bash_path="$(command -v bash)"
+  env_path="$(command -v env)"
+  user_path="/run/current-system/sw/bin:/etc/profiles/per-user/$username/bin:$home_dir/.nix-profile/bin:/nix/var/nix/profiles/default/bin"
+
+  log "Provisioning NvChad as '$username' using that account's existing GitHub credentials."
+  if ! runuser -u "$username" -- "$env_path" \
+      -u DOTS_SKIP_DOWNLOADS \
+      "HOME=$home_dir" \
+      "XDG_CONFIG_HOME=$home_dir/.config" \
+      "XDG_DATA_HOME=$home_dir/.local/share" \
+      "PATH=$user_path" \
+      "DOTS_NVIM_ALLOW_NONINTERACTIVE=1" \
+      "DOTS_GIT_CLONE_RETRIES=5" \
+      "$bash_path" "$dots_source/bin/dots" install --no-packages --yes; then
+    warn "NvChad provisioning did not complete. Check that '$username' can access https://github.com/Katossh/Neovim.git, then run 'dots install --no-packages' as that user."
+    return 0
+  fi
+
+  if [[ -f "$home_dir/.config/nvim/init.lua" && -f "$home_dir/.config/nvim/lua/chadrc.lua" ]]; then
+    log "NvChad configuration is installed at $home_dir/.config/nvim."
+  else
+    warn "The dots installer completed, but the expected NvChad entry files are missing from $home_dir/.config/nvim."
+  fi
+}
+
 confirm() {
   local message="$1"
   local answer
@@ -369,6 +427,7 @@ run_switch() {
   nixos-rebuild "$MODE" --flake "path:$REPO_DIR#$HOST_NAME" --show-trace --fallback
 
   log "NixOS $MODE completed."
+  provision_nvchad_config "$username"
   if [[ "$MODE" == "test" ]]; then
     log "This is a temporary activation. Use ./install.sh --switch after testing to make it the boot default."
   fi
@@ -402,6 +461,7 @@ run_install() {
   log "Set a password for the declared '$username' account before rebooting."
   nixos-enter --root "$INSTALL_ROOT" -c "passwd $username"
 
+  log "After the first boot, run ./install.sh --switch from the installed system. It will provision the private NvChad configuration using the configured user's Git credentials."
   log "Installation completed. Review the installer output, then reboot when ready."
 }
 
