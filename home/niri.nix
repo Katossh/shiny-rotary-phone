@@ -138,11 +138,12 @@ in
             "open-on-workspace" = "5";
           };
         }
-        # Workspaces 1–4 are persistent; workspace 5 and the trailing empty workspace stay dynamic.
+        # Keep five named workspaces available; Niri always maintains one trailing empty workspace.
         { workspace._args = [ "1" ]; }
         { workspace._args = [ "2" ]; }
         { workspace._args = [ "3" ]; }
         { workspace._args = [ "4" ]; }
+        { workspace._args = [ "5" ]; }
         {
           # Games: Steam and its game windows, osu!, and Genshin/Anime Game Launcher.
           window-rule = {
