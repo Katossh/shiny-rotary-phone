@@ -113,8 +113,10 @@ GPU on an AM5 platform.
 - `amdgpu_top`, `lm_sensors`, `nvme-cli`, `smartmontools`, `pciutils`,
   and `usbutils` provide hardware monitoring and diagnostics.
 - GCC, Clang, Rust, Go, Python, and Node.js toolchains are available in the
-  reusable flake development shell; jq, yt-dlp, and mpv provide JSON processing,
-  media downloading, and playback.
+  reusable flake development shell; jq, yt-dlp, mpv, and Aeri provide JSON
+  processing, media downloading, local playback, and a native YouTube Music client.
+- Aeri is pinned to an official Linux release; update its version and SHA-256 in
+  `modules/nixos/packages/aeri.nix` to upgrade it declaratively.
 - llama.cpp is intentionally not installed by NixOS; its build and runtime are managed separately by the workstation user.
 - Bluetooth, NetworkManager, UPower, and power-profiles-daemon remain enabled.
 - `fwupd` is enabled for firmware updates on devices supported by LVFS.
