@@ -8,7 +8,7 @@
   nodejs,
   runCommand,
   versionCheckHook,
-  versionCheckHomeHook,
+  versionCheckHomeHook ? null,
 }:
 
 let
@@ -69,10 +69,8 @@ buildNpmPackage {
   '';
 
   doInstallCheck = true;
-  nativeInstallCheckInputs = [
-    versionCheckHook
-    versionCheckHomeHook
-  ];
+  # The home-profile hook is not available in every pinned Nixpkgs revision.
+  nativeInstallCheckInputs = [ versionCheckHook ] ++ lib.optional (versionCheckHomeHook != null) versionCheckHomeHook;
   versionCheckProgramArg = "--version";
 
   meta = {
