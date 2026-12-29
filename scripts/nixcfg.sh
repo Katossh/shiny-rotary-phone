@@ -7,6 +7,7 @@ Usage:
   nixcfg doctor          Run read-only system and desktop health checks.
   nixcfg boot            Show boot timing, slow units, and the critical chain.
   nixcfg recovery        List system generations and show recovery guidance.
+  nixcfg storage         Inspect Btrfs scrub/device counters and SMART health.
   nixcfg audit           Collect read-only P0 security diagnostics.
                          Root-only checks use sudo and refresh its timestamp.
   nixcfg check           Run local formatting, lint, evaluation, and build checks.
@@ -665,6 +666,72 @@ EOF
   printf '\n'
 }
 
+show_storage_health() {
+  local root_type sudo_ok=false device json health
+  local -a disks=()
+
+  printf '\nStorage health (read-only)\n'
+  printf '%s\n' '==========================='
+  printf 'Root mount: '
+  findmnt --noheadings --output SOURCE,FSTYPE,OPTIONS --target / 2>/dev/null || printf 'unavailable\n'
+  root_type="$(findmnt --noheadings --output FSTYPE --target / 2>/dev/null | xargs || true)"
+
+  if [[ "$root_type" == "btrfs" ]]; then
+    printf '\nBtrfs device error counters\n'
+    if (( EUID == 0 )); then
+      btrfs device stats /
+    elif command -v sudo >/dev/null 2>&1 && sudo -n btrfs device stats / 2>/dev/null; then
+      :
+    else
+      printf '[unknown] Root privileges unavailable; run: sudo btrfs device stats /\n'
+    fi
+    printf '\nBtrfs scrub status\n'
+    if (( EUID == 0 )); then
+      btrfs scrub status /
+    elif command -v sudo >/dev/null 2>&1 && sudo -n btrfs scrub status / 2>/dev/null; then
+      :
+    else
+      printf '[unknown] Root privileges unavailable; run: sudo btrfs scrub status /\n'
+    fi
+  else
+    printf '\nBtrfs checks: not applicable (root filesystem is %s).\n' "${root_type:-unknown}"
+  fi
+
+  printf '\nSMART health (health status only; serial numbers are not displayed)\n'
+  if (( EUID == 0 )); then
+    sudo_ok=true
+  elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+    sudo_ok=true
+  fi
+  mapfile -t disks < <(lsblk --nodeps --noheadings --paths --output NAME,TYPE 2>/dev/null | awk '$2 == "disk" { print $1 }')
+  if (( ${#disks[@]} == 0 )); then
+    printf '[unknown] No block devices could be enumerated.\n'
+  elif [[ "$sudo_ok" != "true" ]]; then
+    printf '[unknown] Non-interactive root access unavailable; run: sudo nixcfg storage\n'
+  else
+    for device in "${disks[@]}"; do
+      if (( EUID == 0 )); then
+        json="$(smartctl --health --json "$device" 2>/dev/null)" || true
+      else
+        json="$(sudo -n smartctl --health --json "$device" 2>/dev/null)" || true
+      fi
+      health="$(jq -r 'if .smart_status.passed == true then "PASSED" elif .smart_status.passed == false then "FAILED" elif (.nvme_smart_health_information_log.critical_warning? == 0) then "PASSED (NVMe)" elif (.nvme_smart_health_information_log.critical_warning? != null) then "WARNING (NVMe critical warning)" else "UNAVAILABLE" end' <<< "$json" 2>/dev/null || printf 'UNAVAILABLE')"
+      case "$health" in
+        PASSED*) printf '[OK] %s: %s\n' "$device" "$health" ;;
+        FAILED|WARNING*) printf '[WARN] %s: %s\n' "$device" "$health" ;;
+        *) printf '[UNKNOWN] %s: SMART health unavailable (unsupported device/controller or permissions).\n' "$device" ;;
+      esac
+    done
+  fi
+
+  printf '\nRecent SMART monitoring events\n'
+  journalctl -u smartd.service -b --no-pager -n 25 2>/dev/null || printf '[unknown] Could not read the smartd journal.\n'
+  printf '\nBackup reminder\n'
+  printf '%s\n' 'Btrfs snapshots share the same physical filesystem; they are not an independent backup.'
+  printf '%s\n' 'This command does not assume a backup target or claim that backups are configured.'
+  printf '%s\n' 'Verify external backups separately, including a test restore.'
+}
+
 check_formatting() {
   local nix_file
   local failed=0
@@ -747,6 +814,9 @@ case "${1:-status}" in
     ;;
   recovery)
     show_recovery
+    ;;
+  storage)
+    show_storage_health
     ;;
   audit)
     security_audit
