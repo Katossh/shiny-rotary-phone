@@ -106,10 +106,17 @@ jobs:
           coreutils_out="$(nix build \
             "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.coreutils^out" \
             --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
-          REAL_BWRAP_BIN="$bubblewrap_out/bin/bwrap" \
-            REAL_BASH_BIN="$bash_out/bin/bash" \
-            REAL_ENV_BIN="$coreutils_out/bin/env" \
+          if "$bubblewrap_out/bin/bwrap" --unshare-user \
+              --ro-bind /nix/store /nix/store \
+              --proc /proc --dev /dev -- "$coreutils_out/bin/true"; then
+            REAL_BWRAP_BIN="$bubblewrap_out/bin/bwrap" \
+              REAL_BASH_BIN="$bash_out/bin/bash" \
+              REAL_ENV_BIN="$coreutils_out/bin/env" \
+              bash tests/bubblewrap.sh modules/security/bubblewrap/bwrap.sh
+          else
+            echo "::warning::Runner does not permit unprivileged user namespaces; running Bubblewrap argument tests only."
             bash tests/bubblewrap.sh modules/security/bubblewrap/bwrap.sh
+          fi
 
       - name: Check formatting
         run: |
