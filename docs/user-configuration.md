@@ -1,6 +1,6 @@
 # User configuration
 
-Starforge currently ships one supported machine profile: `workstation`.
+This repository currently supports one machine profile: `workstation`.
 It is intentionally not a generic multi-host installer or a collection of
 selectable profiles.
 
@@ -516,7 +516,7 @@ verify with `openrgb --list-devices` and
   boot, and detected-device configuration; do not hand-edit it for routine
   personalization.
 
-When adapting Starforge to another computer, replace the host-specific
+When adapting this configuration to another computer, replace the host-specific
 hardware modules and device rules with ones appropriate to the actual CPU/GPU
 and peripherals. Regenerate `hardware-configuration.nix` for the target
 machine and review it rather than copying this workstation's disk and device
