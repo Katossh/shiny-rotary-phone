@@ -179,9 +179,10 @@ in
   imports = [ inputs.noctalia.homeModules.default ];
 
   # Noctalia runs as a systemd user service rather than from the login shell.
-  # Keep its application index pointed at Home Manager's canonical XDG data
-  # directory, where Aeri's upstream installer places its desktop entry/icon.
+  # Keep its XDG application index and Exec lookup aligned with Home Manager
+  # and Aeri's upstream installer (desktop entry, icon, and ~/.local/bin).
   systemd.user.services.noctalia.Service.Environment = [
+    "PATH=${config.home.homeDirectory}/.local/bin:${config.home.profileDirectory}/bin:/run/wrappers/bin:/run/current-system/sw/bin"
     "XDG_DATA_HOME=${config.xdg.dataHome}"
   ];
 
