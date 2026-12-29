@@ -13,17 +13,6 @@
     };
   };
 
-  # Disable libinput's debounce filter only for the workstation's VXE receiver.
-  # ModelBouncingKeys is an internal libinput quirk, so keep the match narrow.
-  environment.etc."libinput/local-overrides.quirks".text = ''
-    [VXE NordicMouse 1K receiver]
-    MatchUdevType=mouse
-    MatchBus=usb
-    MatchVendor=0x3554
-    MatchProduct=0xF58A
-    ModelBouncingKeys=1
-  '';
-
   # Install desktop applications and the proxy client system-wide. v2rayN
   # keeps profiles in each user's data directory; Home Manager only links the
   # system-installed Xray core and its asset databases into v2rayN's expected
