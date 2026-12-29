@@ -3,8 +3,8 @@
 let
   libagw = pkgs.callPackage ./packages/libagw.nix { };
 
-  # AmneziaVPN is useful as an alternate route, but its upstream source is
-  # hosted on GitHub. Keep this package out of the base network stack.
+  # This is recovery infrastructure, not an ordinary desktop application.
+  # Keep the source pinned and install it immediately after core connectivity.
   amneziaVpn = pkgs.amnezia-vpn.overrideAttrs (
     _: previousAttrs: {
       version = "5.1.0.6";
@@ -48,7 +48,7 @@ in
     ./tor.nix
   ];
 
-  # TUN is needed only by clients that create a tunnel.
+  # TUN is required by tunnel clients and belongs with the bootstrap tools.
   boot.kernelModules = [ "tun" ];
 
   environment.systemPackages = [
