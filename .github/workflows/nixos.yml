@@ -426,7 +426,7 @@ jobs:
             exit 1
           fi
 
-          for policy in curl jq; do
+          for policy in curl jq btop fastfetch; do
             profile="$(nix eval --raw \
               "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.security.apparmor.policies.$policy.profile" \
               --no-update-lock-file \
@@ -447,7 +447,13 @@ jobs:
               '.npmrc' \
               '.pypirc' \
               '.config/sops/age/keys.txt' \
-              '.password-store/**'; do
+              '.password-store/**' \
+              '.hermes/**' \
+              '.dsh/**' \
+              '.config/opencode/**' \
+              '.local/share/opencode/**' \
+              '.local/state/opencode/**' \
+              '.cache/opencode/**'; do
               grep -Fq "deny owner @{HOME}/$protected_path rw," <<< "$profile" || {
                 echo "AppArmor profile $policy is missing credential denial: $protected_path" >&2
                 exit 1
