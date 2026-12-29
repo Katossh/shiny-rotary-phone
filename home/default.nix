@@ -11,9 +11,8 @@ let
     version = "1.1.2";
   };
 
-  # DSH is packaged with a fixed npm dependency lock and integrity hashes.
-  # Its Nix package applies the upstream Node builtin-loader compatibility patch.
-  dsh = pkgs.callPackage ../pkgs/dsh { };
+  # Use the maintained, reproducibly packaged DSH derivation from numtide.
+  dsh = inputs.llm-agents.packages.${pkgs.system}.dsh;
 in
 {
   imports = [
@@ -48,9 +47,7 @@ in
       wl-clipboard
       opencode-desktop
 
-      # DeepSeek Harness CLI. Its native require-builtin probe rejects the
-      # machine-code shape emitted by Nixpkgs-built Node.js (GCC 16). Run the
-      # official Node.js binary unmodified inside a FHS compatibility env.
+      # DeepSeek Harness CLI, provided by the pinned numtide Nix package.
       dsh
 
       # Copy the declarative Russia-direct routing rules to the Wayland
