@@ -12,10 +12,11 @@ different purposes and side-effect profiles.
 | `nixcfg doctor` | Checks required system services, the active desktop session, systemd failures, root filesystem capacity, and the active system profile. | No |
 | `nixcfg boot` | Shows boot timing, the 15 slowest systemd units, and the critical dependency chain. | No |
 | `nixcfg recovery` | Lists available system generations and prints host-specific recovery instructions. | No |
+| `nixcfg storage` | Reports Btrfs scrub/device counters, SMART health where supported, and recent `smartd` events. Does not run tests or repairs. | No; privileged probes use non-interactive sudo only. |
 | `nixcfg audit` | Performs the existing P0 security checks for Secure Boot, AppArmor, USBGuard, kernel mitigations, and AMD IOMMU. | No; it may request sudo for read-only checks (which refreshes the sudo timestamp) and may show the documented fwupd upload prompt. |
 | `nixcfg check` | Runs formatting, static analysis, flake evaluation, and the full system build. | Does not activate a generation; it may download/build Nix store paths. |
 
-Run `nixcfg doctor` for a concise health report. It does not prompt for sudo,
+Run `nixcfg doctor` for a concise health report and `nixcfg storage` for storage-specific diagnostics. It does not prompt for sudo,
 restart units, repair services, alter configuration, or change boot entries.
 Desktop checks are skipped when no Wayland session is active.
 
@@ -162,3 +163,31 @@ security or boot-chain changes.
 - They do not restore user data or provide off-device backup.
 - They do not modify Secure Boot, LUKS, partitions, filesystem layout, or
   bootloader configuration.
+
+
+## Storage health
+
+Run:
+
+```sh
+nixcfg storage
+```
+
+The command is read-only. For a Btrfs root filesystem it reports device error
+counters and the most recent scrub status. It checks SMART health for enumerated
+block devices where the controller and permissions permit it, without printing
+drive serial numbers, and shows a bounded excerpt of the current-boot `smartd`
+journal.
+
+Privileged probes use `sudo -n`; the command never prompts for a password.
+If they are unavailable, it prints the exact privileged commands to run
+manually. A device that does not expose SMART data is reported as unavailable,
+not healthy. A successful SMART health result is not a guarantee against sudden
+device failure.
+
+The command does not start a Btrfs scrub, launch a SMART self-test, repair a
+filesystem, change mount options, or configure backups. Btrfs scrub on a
+single-device filesystem can detect checksum errors but cannot reconstruct
+damaged data without a redundant good copy. Snapshots on the same physical
+device are not backups. Keep an independent backup and periodically test
+restoring files from it.
