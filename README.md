@@ -10,7 +10,7 @@ Manages the system, Niri desktop, Noctalia shell, hardware, virtualisation and s
 - [hosts/workstation](./hosts/workstation/) — machine-specific hardware and displays.
 - [modules/nixos](./modules/nixos/) — reusable system modules.
 - [home](./home/) — Home Manager configuration.
-- [pkgs](./pkgs/) — locally packaged software, including the Arch gaming build context.
+- [pkgs](./pkgs/) — locally packaged software.
 - [scripts](./scripts/) — maintenance and diagnostics.
 
 This is a single-machine profile, not a generic hardware-independent installer. Review the host configuration before using it on another machine.
