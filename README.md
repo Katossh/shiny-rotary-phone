@@ -1,20 +1,19 @@
 # NixOS workstation
 
-A declarative NixOS and Home Manager configuration for the workstation host.
+Declarative NixOS and Home Manager configuration for a single workstation host.
 
-Manages the system, Niri desktop, Noctalia shell, hardware, virtualisation and security. Terminal configuration lives in [terminal-dotfiles](https://github.com/Katossh/terminal-dotfiles).
+Manages the system, Niri desktop, hardware, security, local workloads and network clients. Terminal configuration lives in [terminal-dotfiles](https://github.com/Katossh/terminal-dotfiles).
 
 ## Structure
 
-- [flake.nix](./flake.nix), flake.lock — inputs and host configuration.
+- [flake.nix](./flake.nix) and [flake.lock](./flake.lock) — inputs and host configuration.
 - [hosts/workstation](./hosts/workstation/) — machine-specific hardware and displays.
-- [modules/nixos](./modules/nixos/) — system modules.
+- [modules/nixos](./modules/nixos/) — system services and reusable NixOS modules.
 - [home](./home/) — Home Manager configuration.
 - [pkgs](./pkgs/) — locally packaged software.
 - [scripts](./scripts/) — maintenance and diagnostics.
-- [docs](./docs/) — operational notes.
 
-See [system layers](./docs/layers.md) for dependency order and current DPI-isolation limits. This is a single-host profile; review the host configuration before using it elsewhere.
+This is a single-host profile, not a generic installer. Review the host configuration before using it elsewhere.
 
 ## Install
 
@@ -26,7 +25,7 @@ cd ~/nixos-config
 sudo ./install.sh
 ```
 
-For a fresh installation, read [INSTALL.md](./INSTALL.md) first. The installer does not partition disks, format filesystems or enroll Secure Boot keys.
+For a fresh installation, prepare the target filesystems and read [INSTALL.md](./INSTALL.md) first. The installer does not partition disks, format filesystems or enroll Secure Boot keys.
 
 ## Maintain
 
@@ -37,8 +36,6 @@ nixcfg doctor
 nixcfg audit
 nixcfg recovery
 ```
-
-See [diagnostics and recovery](./docs/diagnostics-recovery.md) when a generation fails to build or boot.
 
 ## Security
 
