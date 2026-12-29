@@ -217,6 +217,9 @@ settings_show_advanced = true
 show_location = false
 telemetry_enabled = true
 
+    [shell.launcher]
+    default_view = "all"
+
     [shell.panel]
     border_width = 0.0
     transparency_mode = "glass"
