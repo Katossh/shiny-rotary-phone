@@ -54,17 +54,17 @@ let
 
     rules_file="${XDG_CONFIG_HOME:-$HOME/.config}/v2rayN/routing-ru.json"
     if [[ ! -r "$rules_file" ]]; then
-      printf 'v2rayn-ru-routing: rules file not found: %s\\n' "$rules_file" >&2
+      printf 'v2rayn-ru-routing: rules file not found: %s\n' "$rules_file" >&2
       exit 1
     fi
 
     if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
-      printf '%s\\n' "v2rayn-ru-routing: run this command inside the Wayland session." >&2
+      printf '%s\n' "v2rayn-ru-routing: run this command inside the Wayland session." >&2
       exit 1
     fi
 
     ${pkgs.wl-clipboard}/bin/wl-copy < "$rules_file"
-    printf '%s\\n' "Copied Russia-direct routing rules. Import them in v2rayN → Routing Settings."
+    printf '%s\n' "Copied Russia-direct routing rules. Import them in v2rayN → Routing Settings."
   '';
 in
 {
