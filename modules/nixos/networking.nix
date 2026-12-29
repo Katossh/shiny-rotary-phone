@@ -46,8 +46,116 @@ let
         # .source-date-epoch emitted by the overridden source fetcher.
         export SOURCE_DATE_EPOCH=1793636632
 
-        export DEV_AGW_PUBLIC_KEY="''${DEV_AGW_PUBLIC_KEY%\\n}"
-        export PROD_AGW_PUBLIC_KEY="''${PROD_AGW_PUBLIC_KEY%\\n}"
+        export DEV_AGW_PUBLIC_KEY="''${DEV_AGW_PUBLIC_KEY%
+      '';
+    }
+  );
+in
+{
+  # v2rayN's TUN mode needs the kernel TUN device. The GUI remains an
+  # unprivileged user process; v2rayN elevates only the selected core when
+  # creating the tunnel and changing routes.
+  boot.kernelModules = [ "tun" ];
+
+  # Export the local v2rayN SOCKS5 listener to applications that honour
+  # ALL_PROXY/all_proxy. socks5h keeps destination DNS resolution inside
+  # the proxy; loopback traffic must bypass the proxy itself.
+  networking.proxy = {
+    allProxy = "socks5h://127.0.0.1:10808";
+    noProxy = "127.0.0.1,localhost,::1";
+  };
+
+  # networking.proxy provides lowercase all_proxy/no_proxy. Some applications
+  # only read the uppercase variants, so export those in the user session too.
+  environment.sessionVariables = {
+    ALL_PROXY = "socks5h://127.0.0.1:10808";
+    NO_PROXY = "127.0.0.1,localhost,::1";
+  };
+
+  networking = {
+    networkmanager = {
+      enable = true;
+
+      # Disable Wi-Fi power saving for more consistent responsiveness.
+      # The trade-off is slightly higher power consumption while Wi-Fi is on.
+      wifi.powersave = false;
+    };
+
+    # Network exposure policy belongs with network configuration. Keep the
+    # default iptables backend for compatibility with libvirt networking.
+    # Host-specific interface and subnet exceptions live in the host profile.
+    firewall = {
+      enable = true;
+      allowedTCPPorts = [ ];
+      allowedUDPPorts = [ ];
+    };
+  };
+
+  # This workstation is an outbound SSH client, not an SSH server.
+  services.openssh.enable = false;
+
+  # VPN client configuration is part of the host's network stack.
+  programs.amnezia-vpn = {
+    enable = true;
+    package = amneziaVpn;
+  };
+}
+\\n'}"
+        export PROD_AGW_PUBLIC_KEY="''${PROD_AGW_PUBLIC_KEY%
+      '';
+    }
+  );
+in
+{
+  # v2rayN's TUN mode needs the kernel TUN device. The GUI remains an
+  # unprivileged user process; v2rayN elevates only the selected core when
+  # creating the tunnel and changing routes.
+  boot.kernelModules = [ "tun" ];
+
+  # Export the local v2rayN SOCKS5 listener to applications that honour
+  # ALL_PROXY/all_proxy. socks5h keeps destination DNS resolution inside
+  # the proxy; loopback traffic must bypass the proxy itself.
+  networking.proxy = {
+    allProxy = "socks5h://127.0.0.1:10808";
+    noProxy = "127.0.0.1,localhost,::1";
+  };
+
+  # networking.proxy provides lowercase all_proxy/no_proxy. Some applications
+  # only read the uppercase variants, so export those in the user session too.
+  environment.sessionVariables = {
+    ALL_PROXY = "socks5h://127.0.0.1:10808";
+    NO_PROXY = "127.0.0.1,localhost,::1";
+  };
+
+  networking = {
+    networkmanager = {
+      enable = true;
+
+      # Disable Wi-Fi power saving for more consistent responsiveness.
+      # The trade-off is slightly higher power consumption while Wi-Fi is on.
+      wifi.powersave = false;
+    };
+
+    # Network exposure policy belongs with network configuration. Keep the
+    # default iptables backend for compatibility with libvirt networking.
+    # Host-specific interface and subnet exceptions live in the host profile.
+    firewall = {
+      enable = true;
+      allowedTCPPorts = [ ];
+      allowedUDPPorts = [ ];
+    };
+  };
+
+  # This workstation is an outbound SSH client, not an SSH server.
+  services.openssh.enable = false;
+
+  # VPN client configuration is part of the host's network stack.
+  programs.amnezia-vpn = {
+    enable = true;
+    package = amneziaVpn;
+  };
+}
+\\n'}"
       '';
     }
   );
