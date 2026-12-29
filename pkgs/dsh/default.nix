@@ -16,12 +16,14 @@ let
 
   # The upstream npm tarball does not include a lockfile. Vendor the
   # production-only lockfile and hash both the source and dependency graph.
+  source = fetchurl {
+    url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${version}.tgz";
+    hash = "sha256-6nYyzlDeVy1Vq9JMo0coegTRHIswJRQKPmUoHtK89Dk=";
+  };
+
   srcWithLock = runCommand "dsh-source" { nativeBuildInputs = [ jq ]; } ''
     mkdir -p "$out"
-    tar -xzf ${fetchurl {
-      url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${version}.tgz";
-      hash = "sha256-6nYyzlDeVy1Vq9JMo0coegTRHIswJRQKPmUoHtK89Dk=";
-    }} -C "$out" --strip-components=1
+    tar -xzf ${source} -C "$out" --strip-components=1
 
     jq 'del(.devDependencies)' "$out/package.json" > "$out/package.json.tmp"
     mv "$out/package.json.tmp" "$out/package.json"
