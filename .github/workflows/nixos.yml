@@ -163,8 +163,8 @@ jobs:
             "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.xray.version" \
             --no-update-lock-file \
             --accept-flake-config)"
-          if [[ "$xray_version" != "26.11.9" ]]; then
-            echo "Expected Xray 26.11.9, got $xray_version" >&2
+          if [[ "$xray_version" != "26.12.22" ]]; then
+            echo "Expected Xray 26.12.22, got $xray_version" >&2
             exit 1
           fi
           nix build \
