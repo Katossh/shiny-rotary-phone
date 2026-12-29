@@ -293,7 +293,7 @@ jobs:
               "chromium": "complain",
               "localsend": "complain",
               "telegram": "complain",
-              "discord": "complain",
+              "vesktop": "complain",
               "mpv": "complain",
               "yt-dlp": "complain",
               "ffmpeg": "complain",
@@ -302,7 +302,7 @@ jobs:
               "fastfetch": "complain",
               "pavucontrol": "complain",
               "virt-manager": "complain",
-              "vscode": "complain",
+              "vscodium": "complain",
               "neovim": "complain",
               "zed": "complain",
           }
@@ -315,12 +315,12 @@ jobs:
           print("AppArmor policy modes match the reviewed rollout matrix.")
           PY
 
-          vscode_profile="$(nix eval --raw \
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.security.apparmor.policies.vscode.profile" \
+          vscodium_profile="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.security.apparmor.policies.vscodium.profile" \
             --no-update-lock-file \
             --accept-flake-config)"
-          if ! grep -Eq '^profile /nix/store/[^[:space:]]+/bin/code[[:space:]]*[{]' <<< "$vscode_profile"; then
-            echo "VS Code AppArmor profile must target the FHS /bin/code launcher." >&2
+          if ! grep -Eq '^profile /nix/store/[^[:space:]]+/bin/codium[[:space:]]*[{]' <<< "$vscodium_profile"; then
+            echo "VSCodium AppArmor profile must target the FHS /bin/codium launcher." >&2
             exit 1
           fi
 
