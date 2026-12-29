@@ -31,6 +31,17 @@ let
     deny owner @{HOME}/.password-store/** rw,
   '';
 
+  browserSessionDenials = ''
+    # Network tools must not read browser profiles, session cookies or saved logins.
+    deny owner @{HOME}/.mozilla/** rw,
+    deny owner @{HOME}/.config/chromium/** rw,
+    deny owner @{HOME}/.config/google-chrome/** rw,
+    deny owner @{HOME}/.config/BraveSoftware/** rw,
+    deny owner @{HOME}/.config/microsoft-edge/** rw,
+    deny owner @{HOME}/.local/share/torbrowser/** rw,
+    deny owner @{HOME}/.local/share/keyrings/** rw,
+  '';
+
   networkClientRules = ''
     network inet stream,
     network inet dgram,
@@ -141,13 +152,7 @@ let
       ${lib.getExe pkgs.ffmpeg-headless} ix,
       ${lib.getExe pkgs.deno} ix,
 
-      # Do not let a downloader silently harvest browser session cookies.
-      deny owner @{HOME}/.mozilla/**/cookies.sqlite r,
-      deny owner @{HOME}/.config/chromium/**/Cookies r,
-      deny owner @{HOME}/.config/google-chrome/**/Cookies r,
-      deny owner @{HOME}/.config/BraveSoftware/**/Cookies r,
-      deny owner @{HOME}/.config/microsoft-edge/**/Cookies r,
-
+      ${browserSessionDenials}
       ${networkClientRules}
       ${credentialDenials}
     }
@@ -343,6 +348,7 @@ in
             owner @{HOME}/** rwk,
 
             ${credentialDenials}
+            ${browserSessionDenials}
             ${networkClientRules}
           }
         '';
