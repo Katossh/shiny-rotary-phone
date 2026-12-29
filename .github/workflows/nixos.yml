@@ -131,6 +131,12 @@ jobs:
 
       - name: Evaluate flake outputs and workstation system
         run: |
+          # Refresh the newly pinned DSH package and the already-updated Hermes input.
+          nix flake lock --update-input llm-agents --update-input hermes-agent
+          echo "----- GENERATED FLAKE LOCK BEGIN -----"
+          cat flake.lock
+          echo "----- GENERATED FLAKE LOCK END -----"
+
           nix flake check \
             --no-build \
             --no-update-lock-file \
