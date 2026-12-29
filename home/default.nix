@@ -6,9 +6,9 @@
 }:
 
 let
-  # Keep the Hermes Nix install stamp aligned with the pinned v1.0.7 source.
+  # Keep the Hermes Nix install stamp aligned with the pinned v1.1.2 source.
   hermesPackage = inputs.hermes-agent.packages.${pkgs.system}.default.override {
-    version = "1.0.7";
+    version = "1.1.2";
   };
 
   # DSH is packaged with a fixed npm dependency lock and integrity hashes.
@@ -122,7 +122,7 @@ in
     hermes-agent = {
       enable = true;
       # Upstream still stamps Nix builds as 0.0.0; keep the install stamp
-      # aligned with the v1.0.7 source so requires_hermes checks work.
+      # aligned with the v1.1.2 source so requires_hermes checks work.
       package = hermesPackage;
       desktop.enable = true;
     };
