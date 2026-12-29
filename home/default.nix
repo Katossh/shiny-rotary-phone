@@ -45,7 +45,6 @@ in
       wl-clipboard
       opencode-desktop
 
-
       # Copy the declarative Russia-direct routing rules to the Wayland
       # clipboard for import through v2rayN's Routing Settings UI.
       (writeShellScriptBin "v2rayn-ru-routing" ''
