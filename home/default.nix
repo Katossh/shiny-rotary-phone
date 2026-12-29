@@ -7,15 +7,21 @@
 {
   imports = [
     ./preferences.nix
+
+    # Layer 2: per-user v2rayN integration and routing helper.
+    ./network-bootstrap.nix
+
+    # Layer 3: desktop configuration.
     ./deepcool-digital.nix
     ./gtk.nix
     ./niri.nix
     ./niri-layout-presets.nix
     ./noctalia.nix
+
+    # Layer 5: local workloads.
     ./containers.nix
 
-    # Last Home Manager layer: external services, API clients and integrations
-    # whose endpoints or bootstrap downloads may be affected by DPI.
+    # Layer 6: applications and integrations that consume external services.
     ./network-apps.nix
     ./terminal-dotfiles.nix
   ];
