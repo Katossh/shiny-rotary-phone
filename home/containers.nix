@@ -8,8 +8,8 @@ let
       pkgs.acl
     ];
     text = ''
-      export ARCH_GAMING_CONTAINERFILE="${../containers/arch-gaming/Containerfile}"
-      export ARCH_GAMING_CONTEXT="${../containers/arch-gaming}"
+      export ARCH_GAMING_CONTAINERFILE="${../pkgs/arch-gaming/Containerfile}"
+      export ARCH_GAMING_CONTEXT="${../pkgs/arch-gaming}"
       export ARCH_GAMING_SETFACL="${pkgs.acl}/bin/setfacl"
       ${builtins.readFile ./scripts/arch-gaming.sh}
     '';
