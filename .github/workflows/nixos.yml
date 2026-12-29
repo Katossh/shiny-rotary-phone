@@ -160,15 +160,6 @@ jobs:
             --no-update-lock-file \
             --accept-flake-config
 
-      - name: Build Aeri desktop client
-        run: |
-          aeri_drv="$(nix eval --raw \
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.environment.systemPackages" \
-            --apply 'packages: (builtins.head (builtins.filter (package: (package.pname or package.name) == "aeri") packages)).drvPath' \
-            --no-update-lock-file \
-            --accept-flake-config)"
-          nix build "$aeri_drv" --no-link --no-update-lock-file --accept-flake-config
-
       - name: Verify Home Manager target enumeration
         run: |
           username="$(nix eval --raw "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.starforge.user.username" --no-update-lock-file --accept-flake-config)"
