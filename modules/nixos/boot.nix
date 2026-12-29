@@ -86,6 +86,8 @@ in
 
         # Single-boot profile. Additional operating systems can be added later
         # without tying this base configuration to a fixed partition GUID.
+        # sbctl keys must be created and enrolled manually before activation;
+        # keep automatic key generation and firmware enrollment disabled.
         secureBoot.enable = true;
       };
 
