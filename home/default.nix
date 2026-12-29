@@ -82,7 +82,7 @@ in
 
     packages = with pkgs; [
       brightnessctl
-      discord
+      vesktop
       grim
       hyprpicker
       playerctl

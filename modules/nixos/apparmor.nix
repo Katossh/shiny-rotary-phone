@@ -396,12 +396,12 @@ in
         '';
       };
 
-      discord = {
+      vesktop = {
         state = "complain";
-        profile = guiClientProfile (lib.getExe pkgs.discord) ''
-          owner @{HOME}/.config/discord/** rwk,
-          owner @{HOME}/.cache/discord/** rwk,
-          owner @{HOME}/.local/share/discord/** rwk,
+        profile = guiClientProfile (lib.getExe pkgs.vesktop) ''
+          owner @{HOME}/.config/vesktop/** rwk,
+          owner @{HOME}/.cache/vesktop/** rwk,
+          owner @{HOME}/.local/share/vesktop/** rwk,
           owner @{HOME}/Downloads/** rwk,
         '';
       };
@@ -460,10 +460,10 @@ in
         profile = virtualMachineManagerProfile (lib.getExe pkgs.virt-manager);
       };
 
-      vscode = {
+      vscodium = {
         state = "complain";
         # Match the FHS launcher installed in environment.systemPackages.
-        profile = editorProfile "${pkgs.vscode.fhs}/bin/code";
+        profile = editorProfile "${pkgs.vscodium.fhs}/bin/codium";
       };
 
       neovim = {

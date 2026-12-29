@@ -7,7 +7,7 @@
   environment.systemPackages = with pkgs; [
     # Editors and workstation-wide developer utilities.
     zed-editor.fhs
-    vscode.fhs
+    vscodium.fhs
     # llama.cpp is intentionally built and managed outside the NixOS profile.
     jq
 
@@ -64,7 +64,7 @@
   environment.sessionVariables = {
     RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
 
-    # Nixpkgs' VS Code wrapper enables Electron's native Wayland backend when
+    # Nixpkgs' VSCodium wrapper enables Electron's native Wayland backend when
     # this is set and WAYLAND_DISPLAY is present. This avoids relying on XWayland
     # under Niri while remaining harmless in non-Wayland sessions.
     NIXOS_OZONE_WL = "1";

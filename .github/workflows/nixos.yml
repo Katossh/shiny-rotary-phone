@@ -275,6 +275,49 @@ jobs:
             exit 1
           fi
 
+      - name: Verify the Nixpkgs unfree-package denylist
+        run: |
+          unfree_policy="$(nix eval --json \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.nixpkgs.config.allowUnfreePredicate" \
+            --apply 'predicate: {
+              vscode = predicate { name = "vscode"; };
+              code = predicate { name = "code"; };
+              discord = predicate { name = "discord"; };
+              discord_unwrapped = predicate { name = "discord-unwrapped"; };
+              steam = predicate { name = "steam"; };
+              steam_original = predicate { name = "steam-original"; };
+              steam_run = predicate { name = "steam-run"; };
+              steam_unwrapped = predicate { name = "steam-unwrapped"; };
+              osu_lazer_bin = predicate { name = "osu-lazer-bin"; };
+            }' \
+            --no-update-lock-file \
+            --accept-flake-config)"
+          python3 - "$unfree_policy" <<'PY'
+          import json
+          import sys
+
+          actual = json.loads(sys.argv[1])
+          expected = {
+              "vscode": False,
+              "code": False,
+              "discord": False,
+              "discord_unwrapped": False,
+              "steam": False,
+              "steam_original": False,
+              "steam_run": False,
+              "steam_unwrapped": False,
+              # This package is allowed only because its bundled game assets
+              # carry a non-commercial license; the application code is MIT.
+              "osu_lazer_bin": True,
+          }
+          if actual != expected:
+              raise SystemExit(
+                  f"Unexpected Nixpkgs unfree-package policy: {actual!r}; "
+                  f"expected {expected!r}"
+              )
+          print("Unfree packages are denied except for the explicit osu! asset exception.")
+          PY
+
       - name: Verify AppArmor policy modes and credential exclusions
         run: |
           policy_states="$(nix eval --json \
@@ -293,7 +336,7 @@ jobs:
               "chromium": "complain",
               "localsend": "complain",
               "telegram": "complain",
-              "discord": "complain",
+              "vesktop": "complain",
               "mpv": "complain",
               "yt-dlp": "complain",
               "ffmpeg": "complain",
@@ -302,7 +345,7 @@ jobs:
               "fastfetch": "complain",
               "pavucontrol": "complain",
               "virt-manager": "complain",
-              "vscode": "complain",
+              "vscodium": "complain",
               "neovim": "complain",
               "zed": "complain",
           }
@@ -315,12 +358,12 @@ jobs:
           print("AppArmor policy modes match the reviewed rollout matrix.")
           PY
 
-          vscode_profile="$(nix eval --raw \
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.security.apparmor.policies.vscode.profile" \
+          vscodium_profile="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.security.apparmor.policies.vscodium.profile" \
             --no-update-lock-file \
             --accept-flake-config)"
-          if ! grep -Eq '^profile /nix/store/[^[:space:]]+/bin/code[[:space:]]*[{]' <<< "$vscode_profile"; then
-            echo "VS Code AppArmor profile must target the FHS /bin/code launcher." >&2
+          if ! grep -Eq '^profile /nix/store/[^[:space:]]+/bin/codium[[:space:]]*[{]' <<< "$vscodium_profile"; then
+            echo "VSCodium AppArmor profile must target the FHS /bin/codium launcher." >&2
             exit 1
           fi
 
