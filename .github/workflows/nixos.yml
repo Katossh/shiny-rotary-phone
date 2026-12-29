@@ -92,11 +92,32 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             accept-flake-config = true
+            access-tokens = github.com=${{ github.token }}
             extra-substituters = https://noctalia.cachix.org
             extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
 
       - name: Test Bubblewrap isolation boundaries
-        run: bash tests/bubblewrap.sh modules/security/bubblewrap/bwrap.sh
+        run: |
+          bubblewrap_out="$(nix build \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bubblewrap^out" \
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
+          bash_out="$(nix build \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bashInteractive^out" \
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
+          coreutils_out="$(nix build \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.coreutils^out" \
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
+          if "$bubblewrap_out/bin/bwrap" --unshare-user \
+              --ro-bind /nix/store /nix/store \
+              --proc /proc --dev /dev -- "$coreutils_out/bin/true"; then
+            REAL_BWRAP_BIN="$bubblewrap_out/bin/bwrap" \
+              REAL_BASH_BIN="$bash_out/bin/bash" \
+              REAL_ENV_BIN="$coreutils_out/bin/env" \
+              bash tests/bubblewrap.sh modules/security/bubblewrap/bwrap.sh
+          else
+            echo "::warning::Runner does not permit unprivileged user namespaces; running Bubblewrap argument tests only."
+            bash tests/bubblewrap.sh modules/security/bubblewrap/bwrap.sh
+          fi
 
       - name: Check formatting
         run: |
@@ -131,7 +152,7 @@ jobs:
             --accept-flake-config)"
           dsh_drv="$(nix eval --raw \
             "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.home-manager.users.\"$username\".home.packages" \
-            --apply 'packages: (builtins.head (builtins.filter (package: package.name == "dsh") packages)).drvPath' \
+            --apply 'packages: (builtins.head (builtins.filter (package: (package.pname or package.name) == "dsh") packages)).drvPath' \
             --no-update-lock-file \
             --accept-flake-config)"
           nix build "$dsh_drv" --no-link --no-update-lock-file --accept-flake-config
@@ -288,6 +309,17 @@ jobs:
             deadnix --fail "${nix_files[@]}"
           '
 
+      - name: Ensure local LLM API is not exposed by the firewall
+        run: |
+          firewall_commands="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.networking.firewall.extraCommands" \
+            --no-update-lock-file \
+            --accept-flake-config)"
+          if grep -Eq -- '--dport[[:space:]]+1234' <<< "$firewall_commands"; then
+            echo "The local LLM API port 1234 must not be opened on the network interface." >&2
+            exit 1
+          fi
+
       - name: Ensure kernel Lockdown is not forced
         run: |
           kernel_params="$(nix eval --raw \
@@ -366,9 +398,9 @@ jobs:
               "mpv": "complain",
               "yt-dlp": "complain",
               "ffmpeg": "complain",
-              "jq": "complain",
-              "btop": "complain",
-              "fastfetch": "complain",
+              "jq": "enforce",
+              "btop": "enforce",
+              "fastfetch": "enforce",
               "pavucontrol": "complain",
               "virt-manager": "complain",
               "vscodium": "complain",
@@ -402,7 +434,7 @@ jobs:
             exit 1
           fi
 
-          for policy in curl jq; do
+          for policy in curl jq btop fastfetch; do
             profile="$(nix eval --raw \
               "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.security.apparmor.policies.$policy.profile" \
               --no-update-lock-file \
@@ -423,7 +455,13 @@ jobs:
               '.npmrc' \
               '.pypirc' \
               '.config/sops/age/keys.txt' \
-              '.password-store/**'; do
+              '.password-store/**' \
+              '.hermes/**' \
+              '.dsh/**' \
+              '.config/opencode/**' \
+              '.local/share/opencode/**' \
+              '.local/state/opencode/**' \
+              '.cache/opencode/**'; do
               grep -Fq "deny owner @{HOME}/$protected_path rw," <<< "$profile" || {
                 echo "AppArmor profile $policy is missing credential denial: $protected_path" >&2
                 exit 1
@@ -591,6 +629,7 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             accept-flake-config = true
+            access-tokens = github.com=${{ github.token }}
             extra-substituters = https://noctalia.cachix.org
             extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
 

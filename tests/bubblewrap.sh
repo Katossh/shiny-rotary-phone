@@ -13,9 +13,21 @@ mkdir -p \
   "$home/.config/v2rayN" \
   "$home/.config/terraform.d" \
   "$home/.terraform.d" \
+  "$home/.hermes" \
+  "$home/.dsh" \
+  "$home/.config/opencode" \
+  "$home/.local/share/opencode" \
+  "$home/.local/state/opencode" \
+  "$home/.cache/opencode" \
   "$home/.cargo" \
   "$project" \
   "$test_root/bin"
+printf '%s\n' 'dummy-hermes-token' > "$home/.hermes/credentials.json"
+printf '%s\n' 'dummy-opencode-token' > "$home/.config/opencode/auth.json"
+printf '%s\n' 'dummy-opencode-state' > "$home/.local/share/opencode/auth.json"
+printf '%s\n' 'dummy-opencode-state-token' > "$home/.local/state/opencode/auth.json"
+printf '%s\n' 'dummy-opencode-cache' > "$home/.cache/opencode/auth.json"
+printf '%s\n' 'dummy-dsh-token' > "$home/.dsh/credentials.json"
 
 bash_bin="$(realpath -e -- "$(command -v bash)")"
 env_bin="$(realpath -e -- "$(command -v env)")"
@@ -55,7 +67,13 @@ for protected in \
   /tmp/home/.config/azure \
   /tmp/home/.config/v2rayN \
   /tmp/home/.config/terraform.d \
-  /tmp/home/.terraform.d; do
+  /tmp/home/.terraform.d \
+  /tmp/home/.hermes \
+  /tmp/home/.dsh \
+  /tmp/home/.config/opencode \
+  /tmp/home/.local/share/opencode \
+  /tmp/home/.local/state/opencode \
+  /tmp/home/.cache/opencode; do
   assert_arg "$protected"
 done
 
@@ -94,4 +112,38 @@ if run_bwrap dev --cargo-cache "$project" -- nix --version >/dev/null 2>&1; then
   exit 1
 fi
 
-printf 'Bubblewrap isolation boundary tests passed.\n'
+# When CI supplies a real Bubblewrap binary, verify that hidden credentials are
+# actually absent inside the resulting mount namespace, not merely listed in argv.
+if [[ -n "${REAL_BWRAP_BIN:-}" ]]; then
+  : "${REAL_BASH_BIN:?REAL_BASH_BIN must point to a Nix-store bash executable}"
+  : "${REAL_ENV_BIN:?REAL_ENV_BIN must point to a Nix-store env executable}"
+
+  run_real_bwrap() {
+    BWRAP_BIN="$REAL_BWRAP_BIN" \
+      BASH_BIN="$REAL_BASH_BIN" \
+      ENV_BIN="$REAL_ENV_BIN" \
+      HOME="$home" \
+      PATH="${REAL_BASH_BIN%/bin/bash}/bin:${REAL_ENV_BIN%/bin/env}/bin:$PATH" \
+      "$REAL_BASH_BIN" -Eeuo pipefail "$script" "$@"
+  }
+
+  # The hosted runner cannot configure loopback in an unshared network
+  # namespace. This test targets filesystem mounts, so retain the runner network.
+  run_real_bwrap dev --network --home "$project" -- bash -c '
+    for secret in \
+      "$HOME/.hermes/credentials.json" \
+      "$HOME/.dsh/credentials.json" \
+      "$HOME/.config/opencode/auth.json" \
+      "$HOME/.local/share/opencode/auth.json" \
+      "$HOME/.local/state/opencode/auth.json" \
+      "$HOME/.cache/opencode/auth.json"; do
+      if [[ -e "$secret" ]]; then
+        printf "Sandbox exposed protected credential: %s\\n" "$secret" >&2
+        exit 1
+      fi
+    done
+  '
+  printf 'Real Bubblewrap credential-isolation test passed.\\n'
+fi
+
+printf 'Bubblewrap isolation boundary tests passed.\\n'
