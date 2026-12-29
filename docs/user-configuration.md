@@ -315,25 +315,29 @@ did not provide any additional template or palette files to migrate.
 
 ### Niri workspaces
 
-Niri declares five persistent named workspaces: `"1"` through `"5"`.
-Workspaces 1–3 are general-purpose: no application is pinned to them.
-Workspace 4 is reserved for games, and workspace 5 is reserved for
-communication apps. Niri also maintains an empty dynamic workspace at the end
-of each monitor; on this single-monitor setup it initially occupies position
-6. `Mod+1` through `Mod+5` focus the five named workspaces.
+Niri keeps four persistent named workspaces: `"1"` through `"4"`.
+Workspaces 1–3 are general-purpose; no application is pinned to them.
+Workspace 4 is reserved for games. Workspace 5 is not predeclared: Niri
+creates it when an application is routed there or a user targets it.
+Aeri and communication apps use workspace 5. Niri also maintains one empty
+trailing workspace on each monitor. Before workspace 5 is created, that is
+the next available workspace; after workspace 5 is occupied, the trailing
+empty workspace moves to position 6.
+
+`Mod+1` through `Mod+5` focus the corresponding named workspace.
 `Mod+Ctrl+1` through `Mod+Ctrl+5` move only the focused window to the
 matching named workspace; other windows in its column stay behind.
 `Mod+Ctrl+Page_Up` / `Mod+Ctrl+Page_Down` move the entire focused column
-to the previous/next named workspace. No movement shortcut targets a workspace
-outside the five named workspaces.
+to the previous/next named workspace. Directional movement stops at
+workspaces 1 and 5 rather than entering Niri's trailing empty workspace.
 
-The five named workspaces remain present even when empty. Niri also keeps
-its normal empty trailing workspace automatically; it is not one of the
-five named workspaces and has no dedicated numeric shortcut.
+The four base workspaces remain present even when empty. Workspace 5 appears
+only when an application or user targets it; Niri then keeps its normal empty
+trailing workspace after it.
 
 #### Automatic application placement
 
-Only games and communication apps have automatic workspace assignments:
+Games, Aeri, and communication apps have automatic workspace assignments:
 
 | Workspace | Purpose | Applications |
 | --- | --- | --- |
@@ -341,12 +345,12 @@ Only games and communication apps have automatic workspace assignments:
 | `2` | General | No automatic application placement |
 | `3` | General | No automatic application placement |
 | `4` | Games | Steam and Steam games, osu!, Genshin / Anime Game Launcher |
-| `5` | Communication | Discord, Telegram, LocalSend |
+| `5` | On demand | Aeri, Discord, Telegram, LocalSend |
 | Trailing | Dynamic | Niri-managed empty workspace; no shortcut targets it |
 
 These are opening rules: they apply when a window is created, not retroactively
 to windows that are already open. Move an existing window to the game or
-communication workspace with `Mod+Ctrl+4` or `Mod+Ctrl+5`.
+on-demand workspace with `Mod+Ctrl+4` or `Mod+Ctrl+5`.
 Browsers, terminals, editors, utilities, media applications, and any other app
 without a matching rule open on the currently focused workspace by default;
 none is pinned to workspaces 1–3. If an application is not routed as expected,
