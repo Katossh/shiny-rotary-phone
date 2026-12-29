@@ -18,14 +18,14 @@ let
   # production-only lockfile and hash both the source and dependency graph.
   srcWithLock = runCommand "dsh-source" { nativeBuildInputs = [ jq ]; } ''
     mkdir -p "$out"
-    tar -xzf \${fetchurl {
-      url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-\${version}.tgz";
+    tar -xzf ${fetchurl {
+      url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${version}.tgz";
       hash = "sha256-6nYyzlDeVy1Vq9JMo0coegTRHIswJRQKPmUoHtK89Dk=";
     }} -C "$out" --strip-components=1
 
     jq 'del(.devDependencies)' "$out/package.json" > "$out/package.json.tmp"
     mv "$out/package.json.tmp" "$out/package.json"
-    cp \${./package-lock.json} "$out/package-lock.json"
+    cp ${./package-lock.json} "$out/package-lock.json"
   '';
 in
 buildNpmPackage {
@@ -41,28 +41,28 @@ buildNpmPackage {
 
   postInstall = ''
     # /bin/bash does not exist on NixOS.
-    substituteInPlace \\
-      $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js \\
-      --replace-fail '"/bin/bash"' '"\${lib.getExe bashInteractive}"'
+    substituteInPlace \
+      $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js \
+      --replace-fail '"/bin/bash"' '"${lib.getExe bashInteractive}"'
 
     # The native addon cannot decode the Nixpkgs Node getter. Use the
     # supported Node internal module loader exposed by the wrapper instead.
     for f in index.js worker/profile-resolution-bootstrap.js; do
-      substituteInPlace \\
-        $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/$f \\
-        --replace-fail 'createRequire(import.meta.url)("node-addon-require-builtin")' \\
+      substituteInPlace \
+        $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-app-boot/lib/$f \
+        --replace-fail 'createRequire(import.meta.url)("node-addon-require-builtin")' \
         '{ requireBuiltin: createRequire(import.meta.url) }'
     done
 
     # The inspector worker does not inherit the wrapper's --expose-internals.
-    substituteInPlace \\
-      $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-experimental-inspector/lib/index.js \\
+    substituteInPlace \
+      $out/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-experimental-inspector/lib/index.js \
       --replace-fail 'execArgv: []' 'execArgv: ["--expose-internals"]'
 
     rm "$out/bin/dsh"
-    makeWrapper \${lib.getExe nodejs} "$out/bin/dsh" \\
-      --argv0 dsh \\
-      --add-flags "--expose-internals" \\
+    makeWrapper ${lib.getExe nodejs} "$out/bin/dsh" \
+      --argv0 dsh \
+      --add-flags "--expose-internals" \
       --add-flags "$out/lib/node_modules/@deepseek-ai/dsh/lib/bin.js"
   '';
 
