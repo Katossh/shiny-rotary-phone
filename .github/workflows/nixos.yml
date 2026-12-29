@@ -99,13 +99,13 @@ jobs:
         run: |
           bubblewrap_out="$(nix build \
             "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bubblewrap" \
-            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config | sed -n '1p')"
           bash_out="$(nix build \
             "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bashInteractive" \
-            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config | sed -n '1p')"
           coreutils_out="$(nix build \
             "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.coreutils" \
-            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config | sed -n '1p')"
           REAL_BWRAP_BIN="$bubblewrap_out/bin/bwrap" \
             REAL_BASH_BIN="$bash_out/bin/bash" \
             REAL_ENV_BIN="$coreutils_out/bin/env" \
