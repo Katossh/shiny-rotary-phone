@@ -302,7 +302,6 @@ security_audit() {
   printf 'Review the output before changing Secure Boot, AppArmor, USBGuard, or kernel settings.\n\n'
 }
 
-
 DOCTOR_ERROR_COUNT=0
 DOCTOR_WARNING_COUNT=0
 DOCTOR_UNKNOWN_COUNT=0
@@ -427,7 +426,7 @@ run_doctor() {
   DOCTOR_UNKNOWN_COUNT=0
   DOCTOR_SKIPPED_COUNT=0
 
-  printf '\nStarforge system diagnostics (read-only)\n'
+  printf '\nWorkstation system diagnostics (read-only)\n'
   printf '%s\n' '========================================='
   printf 'Host: %s\n' "$(hostname)"
   printf 'Date: %s\n' "$(date --iso-8601=seconds)"
@@ -584,7 +583,7 @@ show_recovery() {
   local system_profile="/nix/var/nix/profiles/system"
   local current_generation
 
-  printf '\nStarforge recovery guide (read-only)\n'
+  printf '\nWorkstation recovery guide (read-only)\n'
   printf '%s\n' '======================================'
   printf 'This command only inspects generation metadata and prints instructions.\n'
   printf 'It does not rebuild, switch, roll back, change boot entries, or restore files.\n\n'
