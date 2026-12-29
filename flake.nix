@@ -23,9 +23,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Keep Hermes pinned to a stable release and preserve its own Nixpkgs input:
+    # Keep Hermes on a stable release and preserve its own Nixpkgs input:
     # its package applies a patchelf fix for the patchelf version shipped there.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.7";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.2";
 
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
