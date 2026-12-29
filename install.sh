@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-readonly REPOSITORY_URL="https://github.com/Katossh/shiny-rotary-phone.git"
 readonly HOST_NAME="workstation"
 readonly INSTALL_ROOT="/mnt"
 readonly INSTALL_REPO="/mnt/etc/nixos"
@@ -28,15 +27,17 @@ Modes:
   --yes      Skip interactive confirmation prompts.
   --help     Show this help.
 
-Fresh installation:
+Fresh installation from the official NixOS ISO:
   1. Mount the root filesystem at /mnt (Btrfs, ext4, or XFS).
   2. Mount the EFI System Partition (FAT32) at /mnt/boot.
-  3. Mount any separate filesystems/subvolumes at their final paths
-     (for example /mnt/home, /mnt/nix and /mnt/var/log).
-  4. Clone this repository to /mnt/etc/nixos.
-  5. Run: sudo ./install.sh --install
+  3. Mount any separate filesystems/subvolumes at their final paths.
+  4. As root, fetch the source without Git:
+       source="$(nix --extra-experimental-features nix-command eval --raw --impure \
+         --expr '(builtins.fetchTarball "https://github.com/Katossh/shiny-rotary-phone/archive/refs/heads/main.tar.gz")')"
+       "$source/install.sh" --install
+     The installer copies the source to /mnt/etc/nixos before evaluating it.
 
-With no mode specified, the script selects --install when the clone is at
+With no mode specified, the script selects --install when it is run from
 /mnt/etc/nixos; otherwise it selects --switch. The installer refreshes
 hosts/workstation/hardware-configuration.nix on every run. On an existing
 system it copies /etc/nixos/hardware-configuration.nix when available, falling
@@ -65,23 +66,31 @@ require_nixos() {
 }
 
 resolve_repository() {
-  local root remote
-  require_command git
-
-  root="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)" \
-    || die "Run this script from a Git clone of $REPOSITORY_URL."
-  [[ "$root" == "$SCRIPT_DIR" ]] || die "The script must be in the root of the Git repository."
   [[ -f "$SCRIPT_DIR/flake.nix" && -f "$SCRIPT_DIR/flake.lock" ]] \
-    || die "flake.nix or flake.lock is missing from the repository."
+    || die "The source directory must contain flake.nix and flake.lock."
 
-  remote="$(git -C "$SCRIPT_DIR" remote get-url origin 2>/dev/null)" \
-    || die "The repository has no 'origin' remote."
-  case "$remote" in
-    "$REPOSITORY_URL"|"https://github.com/Katossh/shiny-rotary-phone"|"git@github.com:Katossh/shiny-rotary-phone.git") ;;
-    *) die "Unexpected Git origin: $remote. Expected $REPOSITORY_URL." ;;
-  esac
+  # A source archive is sufficient: Nix fetches locked flake inputs itself.
+  # Git is deliberately not required by the installer or the NixOS ISO.
+  REPO_DIR="$SCRIPT_DIR"
+}
 
-  REPO_DIR="$root"
+prepare_install_repository() {
+  [[ "$MODE" == "install" ]] || return 0
+  [[ "$REPO_DIR" == "$INSTALL_REPO" ]] && return 0
+
+  require_command mkdir
+  require_command cp
+  require_command ls
+  mkdir -p "$INSTALL_REPO"
+
+  if [[ -n "$(ls -A -- "$INSTALL_REPO")" ]]; then
+    die "$INSTALL_REPO is not empty. Refusing to overwrite an existing configuration; run the installer from that directory or move its contents aside first."
+  fi
+
+  cp -a -- "$REPO_DIR/." "$INSTALL_REPO/" \
+    || die "Could not copy the configuration source to $INSTALL_REPO."
+  REPO_DIR="$INSTALL_REPO"
+  log "Copied the Git-independent source archive to $REPO_DIR."
 }
 
 configure_nix() {
@@ -439,11 +448,9 @@ run_install() {
   require_nixos
   require_command nixos-install
   require_command nixos-enter
-  check_repository_profile
   check_target_layout
-
-  [[ "$REPO_DIR" == "$INSTALL_REPO" ]] \
-    || die "For a fresh install, clone this repository to $INSTALL_REPO and run the script from there."
+  prepare_install_repository
+  check_repository_profile
 
   # Generate hardware details from the mounted target. Existing destination
   # content is backed up before a validated replacement is installed.
