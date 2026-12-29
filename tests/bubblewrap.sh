@@ -25,6 +25,7 @@ mkdir -p \
 printf '%s\n' 'dummy-hermes-token' > "$home/.hermes/credentials.json"
 printf '%s\n' 'dummy-opencode-token' > "$home/.config/opencode/auth.json"
 printf '%s\n' 'dummy-opencode-state' > "$home/.local/share/opencode/auth.json"
+printf '%s\n' 'dummy-opencode-state-token' > "$home/.local/state/opencode/auth.json"
 printf '%s\n' 'dummy-opencode-cache' > "$home/.cache/opencode/auth.json"
 printf '%s\n' 'dummy-dsh-token' > "$home/.dsh/credentials.json"
 
