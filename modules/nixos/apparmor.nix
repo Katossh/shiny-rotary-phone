@@ -30,7 +30,6 @@ let
     deny owner @{HOME}/.config/sops/age/keys.txt rw,
     deny owner @{HOME}/.password-store/** rw,
     deny owner @{HOME}/.hermes/** rw,
-    deny owner @{HOME}/.dsh/** rw,
     deny owner @{HOME}/.config/opencode/** rw,
     deny owner @{HOME}/.local/share/opencode/** rw,
     deny owner @{HOME}/.local/state/opencode/** rw,

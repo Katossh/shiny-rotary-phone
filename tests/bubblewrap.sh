@@ -14,7 +14,6 @@ mkdir -p \
   "$home/.config/terraform.d" \
   "$home/.terraform.d" \
   "$home/.hermes" \
-  "$home/.dsh" \
   "$home/.config/opencode" \
   "$home/.local/share/opencode" \
   "$home/.local/state/opencode" \
@@ -27,7 +26,6 @@ printf '%s\n' 'dummy-opencode-token' > "$home/.config/opencode/auth.json"
 printf '%s\n' 'dummy-opencode-state' > "$home/.local/share/opencode/auth.json"
 printf '%s\n' 'dummy-opencode-state-token' > "$home/.local/state/opencode/auth.json"
 printf '%s\n' 'dummy-opencode-cache' > "$home/.cache/opencode/auth.json"
-printf '%s\n' 'dummy-dsh-token' > "$home/.dsh/credentials.json"
 
 bash_bin="$(realpath -e -- "$(command -v bash)")"
 env_bin="$(realpath -e -- "$(command -v env)")"
@@ -69,7 +67,6 @@ for protected in \
   /tmp/home/.config/terraform.d \
   /tmp/home/.terraform.d \
   /tmp/home/.hermes \
-  /tmp/home/.dsh \
   /tmp/home/.config/opencode \
   /tmp/home/.local/share/opencode \
   /tmp/home/.local/state/opencode \
@@ -132,7 +129,6 @@ if [[ -n "${REAL_BWRAP_BIN:-}" ]]; then
   run_real_bwrap dev --network --home "$project" -- bash -c '
     for secret in \
       "$HOME/.hermes/credentials.json" \
-      "$HOME/.dsh/credentials.json" \
       "$HOME/.config/opencode/auth.json" \
       "$HOME/.local/share/opencode/auth.json" \
       "$HOME/.local/state/opencode/auth.json" \
