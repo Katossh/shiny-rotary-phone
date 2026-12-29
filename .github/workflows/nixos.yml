@@ -18,8 +18,7 @@ on:
       - "**/*.sh"
       - "flake.nix"
       - "flake.lock"
-      - "containers/**"
-      - "docs/arch-gaming.md"
+      - "pkgs/arch-gaming/**"
       - ".github/workflows/nixos.yml"
       - ".github/workflows/update-flake-lock.yml"
   workflow_dispatch:
