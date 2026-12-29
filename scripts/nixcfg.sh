@@ -703,7 +703,7 @@ show_storage_health() {
   elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
     sudo_ok=true
   fi
-  mapfile -t disks < <(lsblk --nodeps --noheadings --paths --output NAME,TYPE 2>/dev/null | awk '$2 == "disk" { print $1 }')
+  mapfile -t disks < <(lsblk --nodeps --noheadings --paths --output NAME,TYPE 2>/dev/null | awk '$2 == "disk" && $1 !~ /\/(zram|loop)[0-9]*$/ { print $1 }')
   if (( ${#disks[@]} == 0 )); then
     printf '[unknown] No block devices could be enumerated.\n'
   elif [[ "$sudo_ok" != "true" ]]; then
