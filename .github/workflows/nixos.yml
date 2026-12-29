@@ -111,6 +111,7 @@ jobs:
           bash -n tests/niri-layout-preset.sh
           bash -n tests/niri-move-window-workspace.sh
           bash -n tests/niri-keybindings.sh
+          bash -n tests/bubblewrap.sh
           bash -n home/scripts/niri-focus-adjacent-window.sh
           bash -n home/scripts/arch-gaming.sh
           bash -n tests/niri-focus-adjacent-window.sh
@@ -127,6 +128,9 @@ jobs:
             accept-flake-config = true
             extra-substituters = https://noctalia.cachix.org
             extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+
+      - name: Test Bubblewrap isolation boundaries
+        run: bash tests/bubblewrap.sh modules/security/bubblewrap/bwrap.sh
 
       - name: Check formatting
         run: |
