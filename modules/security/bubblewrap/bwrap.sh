@@ -130,6 +130,7 @@ protected_home_relatives=(
   .config/git/credential
   .config/Code/User/globalStorage
   .config/gcloud
+  .config/v2rayN
   .config/azure
   .config/terraform.d
   .terraform.d
