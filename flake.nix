@@ -27,7 +27,6 @@
     # its package applies a patchelf fix for the patchelf version shipped there.
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.2";
 
-
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
