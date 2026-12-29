@@ -88,6 +88,7 @@ Use the following read-only commands for routine maintenance:
 
 ```sh
 nixcfg doctor
+nixcfg storage
 nixcfg boot
 nixcfg recovery
 ```
@@ -127,7 +128,8 @@ GPU on an AM5 platform.
   and log subvolumes are on the same Btrfs filesystem, so they do not need
   separate scrub jobs.
 
-Check storage health with:
+Check storage health with `nixcfg storage` for a consolidated, read-only report,
+or inspect the underlying services directly:
 
 ```sh
 sudo systemctl status smartd
