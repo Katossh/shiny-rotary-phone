@@ -62,9 +62,9 @@ current_name=$(jq -er '
   exit 0
 }
 
-# Keep directional movement inside the five persistent named workspaces.
-# In particular, do not move from workspace 5 into Niri's dynamic trailing
-# workspace: Niri would create another empty workspace after it.
+# Keep directional movement inside the four persistent workspaces and the
+# optional fifth workspace. Do not move from workspace 5 into Niri's trailing
+# empty workspace: that would create another empty workspace after it.
 case "$current_name:$direction" in
   1:next) target=2 ;;
   2:previous) target=1 ;;
