@@ -125,6 +125,12 @@ protected_home_relatives=(
   .my.cnf
   .cargo/credentials
   .cargo/credentials.toml
+  .hermes
+  .dsh
+  .config/opencode
+  .local/share/opencode
+  .local/state/opencode
+  .cache/opencode
   .config/gh
   .config/git/credentials
   .config/git/credential
