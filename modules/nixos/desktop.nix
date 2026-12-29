@@ -13,13 +13,9 @@
     };
   };
 
-  # Install desktop applications and the proxy client system-wide. v2rayN
-  # keeps profiles in each user's data directory; Home Manager only links the
-  # system-installed Xray core and its asset databases into v2rayN's expected
-  # per-user lookup paths.
+  # Desktop essentials only. Proxy clients are installed in the final network
+  # clients layer and cannot be prerequisites for a usable graphical session.
   environment.systemPackages = [
-    pkgs.v2rayn
-    pkgs.xray
     pkgs.blender
     pkgs.chromium
     pkgs.kdePackages.dolphin
@@ -27,7 +23,6 @@
     pkgs.xwayland-satellite
   ];
 
-  # Keep the system XKB map aligned with Niri's Wayland keyboard configuration.
   services = {
     xserver.xkb = {
       layout = "us,ru";
