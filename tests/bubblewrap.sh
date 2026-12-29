@@ -10,6 +10,7 @@ project="$test_root/project"
 mkdir -p \
   "$home/.ssh" \
   "$home/.config/azure" \
+  "$home/.config/v2rayN" \
   "$home/.config/terraform.d" \
   "$home/.terraform.d" \
   "$home/.cargo" \
@@ -37,7 +38,7 @@ run_bwrap() {
     BWRAP_ARGS_FILE="$test_root/args" \
     HOME="$home" \
     GOPROXY="https://user:secret@example.invalid" \
-    "$bash_bin" "$script" "$@"
+    "$bash_bin" -Eeuo pipefail "$script" "$@"
 }
 
 assert_arg() {
@@ -52,6 +53,7 @@ run_bwrap dev --home "$project" -- nix --version >/dev/null
 for protected in \
   /tmp/home/.ssh \
   /tmp/home/.config/azure \
+  /tmp/home/.config/v2rayN \
   /tmp/home/.config/terraform.d \
   /tmp/home/.terraform.d; do
   assert_arg "$protected"
