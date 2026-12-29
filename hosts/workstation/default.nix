@@ -8,9 +8,9 @@
   nix.settings.cores = 12;
 
   # Expose a manually started llama.cpp server only to IPv4 clients on the
-  # home Wi-Fi LAN. No llama.cpp service is enabled by default. Match both the
-  # ingress interface and source subnet so non-LAN sources on this NIC are not
-  # accepted by an interface-only rule.
+  # home Wi-Fi LAN. No llama.cpp service is enabled by default. Match both
+  # the ingress interface and source subnet so non-LAN sources on this NIC
+  # are not accepted by an interface-only rule.
   networking.firewall.extraCommands = ''
     iptables -A nixos-fw \
       -i wlp7s0 \
@@ -50,14 +50,12 @@
     ./hardware.nix
     ./displays.nix
 
+    # Layer 0: boot, storage, identity, security and local recovery.
     ../../modules/nixos/nixpkgs.nix
     ../../modules/nixos/nix.nix
     ../../modules/nixos/boot.nix
     ../../modules/nixos/scheduling.nix
     ../../modules/nixos/locale.nix
-
-    # Layer 0–2: system foundation, security, storage and basic connectivity.
-    ../../modules/nixos/networking.nix
     ../../modules/nixos/security.nix
     ../../modules/nixos/apparmor.nix
     ../../modules/security/bubblewrap
@@ -69,24 +67,29 @@
     ../../modules/nixos/memory.nix
     ../../modules/nixos/power.nix
 
+    # Layer 1: direct connectivity that does not depend on a proxy or VPN.
+    ../../modules/nixos/networking.nix
+
+    # Layer 2: install the tools used to restore access through DPI.
+    # Keep these ahead of the desktop and ordinary external applications.
+    ../../modules/nixos/network-clients.nix
+
     # Layer 3: local graphical session and hardware services.
     ../../modules/nixos/audio.nix
     ../../modules/nixos/fonts.nix
     ../../modules/nixos/desktop.nix
 
-    # Layer 4–6: productivity and optional local workloads.
+    # Layer 4: local development and productivity tools.
     ../../modules/nixos/development.nix
+    ../../modules/nixos/terminal.nix
+
+    # Layer 5: optional local workloads and specialist tools.
     ../../modules/nixos/media.nix
     ../../modules/nixos/gaming.nix
-    ../../modules/nixos/terminal.nix
     ../../modules/nixos/containers.nix
     ../../modules/nixos/virtualisation.nix
     ../../modules/nixos/network-tools.nix
     ../../modules/nixos/observability.nix
-
-    # Final layer: services and clients that may need DPI workarounds or
-    # fetch sources from platforms that may be unreachable.
-    ../../modules/nixos/network-clients.nix
   ];
 
   home-manager = {
