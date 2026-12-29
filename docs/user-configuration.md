@@ -746,6 +746,25 @@ across security boundaries. Check the active policy with
 `cat /proc/cmdline` and `grep . /sys/devices/system/cpu/vulnerabilities/*`.
 Keep the previous boot generation until the new kernel has booted.
 
+## Secure Boot
+
+The Limine configuration enables Secure Boot signing. It expects the machine's
+`sbctl` keys to have been created and enrolled manually; this repository does
+not generate or enroll firmware keys automatically.
+
+Before activating the Limine Secure Boot configuration, inspect the current
+firmware and signing state:
+
+```sh
+sudo sbctl status
+sudo sbctl verify
+```
+
+If firmware reports Setup Mode or Secure Boot disabled, the firmware is not
+yet enforcing the enrolled keys. Complete key creation and enrollment using
+the `sbctl` procedure for the machine before enabling Secure Boot in firmware.
+Do not change firmware trust state as part of an ordinary NixOS rebuild.
+
 ## Kernel runtime tuning
 
 The existing ZRAM configuration (`zstd`) is retained. Transparent Huge Pages
