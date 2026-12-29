@@ -71,11 +71,11 @@ assert_absent '"Mod+K"."focus-workspace-up" = { };'
 assert_absent '"Mod+Alt+K"."focus-window-up" = { };'
 assert_absent '"Mod+Alt+J"."focus-window-down" = { };'
 
-# Four base workspaces are persistent; workspace 5 is created on demand.
-for workspace in 1 2 3 4; do
+# Five base workspaces are persistent; Niri creates the next one dynamically.
+for workspace in 1 2 3 4 5; do
   assert_contains "{ workspace._args = [ \"$workspace\" ]; }"
 done
-assert_absent '{ workspace._args = [ "5" ]; }'
+assert_absent '{ workspace._args = [ "6" ]; }'
 assert_contains '"open-on-workspace" = "5";'
 
 # Direct switching and focused-window transfers can still target workspace 5.
