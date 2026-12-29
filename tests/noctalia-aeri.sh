@@ -25,8 +25,9 @@ assert_absent() {
 # Aeri owns its .desktop entry and icon; Home Manager must not shadow them.
 assert_absent "$noctalia_module" 'xdg.desktopEntries.ytm-rs'
 
-# Noctalia's systemd service must scan the same XDG data home used by HM.
+# Noctalia's systemd service must scan HM's data home and resolve Aeri's Exec.
 assert_contains "$noctalia_module" 'systemd.user.services.noctalia.Service.Environment'
+assert_contains "$noctalia_module" '"PATH=${config.home.homeDirectory}/.local/bin:${config.home.profileDirectory}/bin:/run/wrappers/bin:/run/current-system/sw/bin"'
 assert_contains "$noctalia_module" '"XDG_DATA_HOME=${config.xdg.dataHome}"'
 
 # Mod+Space should open the full application list, not only recently used apps.
