@@ -13,8 +13,8 @@
     };
   };
 
-  # Desktop essentials only. Proxy clients are installed in the final network
-  # clients layer and cannot be prerequisites for a usable graphical session.
+  # Desktop essentials only. DPI bootstrap tooling is grouped in the earlier
+  # network-clients layer; online applications stay in the final HM layer.
   environment.systemPackages = [
     pkgs.blender
     pkgs.chromium
