@@ -1,9 +1,8 @@
-{ ... }:
+_:
 
 {
-  # This module is deliberately limited to the network stack required by the
-  # workstation itself. VPN/proxy clients and their remote sources live in the
-  # final, non-essential network-clients layer.
+  # Direct network access only. VPN/proxy clients live in the next layer so
+  # the workstation never needs a local proxy just to establish connectivity.
   networking = {
     networkmanager = {
       enable = true;
