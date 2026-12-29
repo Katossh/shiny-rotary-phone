@@ -7,8 +7,7 @@ on:
       - "**/*.sh"
       - "flake.nix"
       - "flake.lock"
-      - "containers/**"
-      - "docs/arch-gaming.md"
+      - "pkgs/arch-gaming/**"
       - ".github/workflows/nixos.yml"
       - ".github/workflows/update-flake-lock.yml"
   push:
@@ -53,9 +52,9 @@ jobs:
       - name: Build Arch gaming image
         run: |
           docker build --pull --progress=plain \
-            --file containers/arch-gaming/Containerfile \
+            --file pkgs/arch-gaming/Containerfile \
             --tag arch-gaming-ci \
-            containers/arch-gaming
+            pkgs/arch-gaming
 
       - name: Smoke-test runtime and launcher dependencies
         run: |
