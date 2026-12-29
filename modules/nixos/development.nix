@@ -46,6 +46,13 @@
     pkg-config
     gdb
 
+    # Neovim language servers and formatters. These stay system-wide so
+    # NvChad can use the same tools from every project without Mason.
+    bash-language-server
+    lua-language-server
+    vscode-langservers-extracted
+    stylua
+
     # Nix and shell tooling.
     nixd
     nixfmt
