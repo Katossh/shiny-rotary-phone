@@ -22,15 +22,10 @@ _:
       stalled-download-timeout = 30;
       filetransfer-retry-attempts = 3;
 
-      # Use the upstream CachyOS kernel cache with its current signing key.
-      # The release branch and pinned overlay are kept in sync with these
-      # prebuilt artifacts; a cache miss can still fall back to a local build.
-      extra-substituters = [
-        "https://cache.lantian.pub/lantian"
-        "https://noctalia.cachix.org"
-      ];
+      # Noctalia publishes its own cache; other packages fall back to the
+      # configured Nix substituters or build locally.
+      extra-substituters = [ "https://noctalia.cachix.org" ];
       extra-trusted-public-keys = [
-        "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       ];
     };
