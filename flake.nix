@@ -27,6 +27,10 @@
     # its package applies a patchelf fix for the patchelf version shipped there.
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.1.2";
 
+    # Use the maintained DSH package at the same version as the previous local derivation.
+    # Keep its own Nixpkgs input: its package relies on hooks from that pinned revision.
+    llm-agents.url = "github:numtide/llm-agents.nix/b6985d00952f0e3c0fd71d86ab8d4afedc2a7fe2";
+
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
