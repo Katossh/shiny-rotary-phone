@@ -632,7 +632,7 @@ sudo nixos-rebuild test --flake .#workstation
 ## CachyOS kernel
 
 The workstation uses the upstream CachyOS
-`linuxPackages-cachyos-latest-zen4` derivation from the `release` branch of
+`linuxPackages-cachyos-latest-lto-zen4` derivation from the `release` branch of
 `nix-cachyos-kernel`. The input is pinned in `flake.lock`, and the host uses
 `inputs.nix-cachyos-kernel.overlays.pinned` to select the Nixpkgs revision
 associated with that upstream package. Keep this matching overlay and avoid
@@ -640,7 +640,7 @@ overriding the kernel derivation unless intentionally changing the kernel
 build.
 
 This is the CachyOS kernel with the explicit Zen 4 compiler target
-(`CONFIG_MZEN4=y`), without ThinLTO or the BORE scheduler patch. The pinned
+(`CONFIG_MZEN4=y`), with Clang+ThinLTO and without the BORE scheduler patch. The pinned
 release's CachyOS defconfig enables `CONFIG_DEBUG_INFO_BTF`, `CONFIG_BPF`,
 `CONFIG_BPF_SYSCALL`, and `CONFIG_SCHED_CLASS_EXT`. No local
 `structuredExtraConfig` override is needed: the upstream kernel package
@@ -648,9 +648,9 @@ already provides the required BTF, BPF, and `sched_ext` configuration.
 
 ### BTF and sched_ext
 
-BTF is required by `scx_lavd`. It is enabled in the upstream non-LTO Zen 4
+BTF is required by `scx_lavd`. It is enabled in the upstream ThinLTO Zen 4
 kernel configuration together with BPF and `sched_ext`; the host does not
-need to patch or rebuild the kernel to restore it. The NixOS
+need to patch the kernel configuration to restore it. The NixOS
 `services.scx-loader` module starts `scx_lavd` in Auto mode with the
 `--performance` argument. Ananicy-cpp is disabled to avoid overlapping
 scheduling policy. The loader exposes `scxctl` for runtime inspection and
@@ -660,7 +660,7 @@ After activation and reboot, verify the kernel and scheduler state:
 
 ```sh
 uname -r
-zgrep -E '^(CONFIG_(LTO_NONE|MZEN4|BPF|BPF_SYSCALL|SCHED_CLASS_EXT|DEBUG_INFO_BTF)=|# CONFIG_(LTO_CLANG_THIN|SCHED_BORE) is not set)' /proc/config.gz
+zgrep -E '^(CONFIG_(LTO_CLANG_THIN|MZEN4|BPF|BPF_SYSCALL|SCHED_CLASS_EXT|DEBUG_INFO_BTF)=|# CONFIG_(LTO_NONE|SCHED_BORE) is not set)' /proc/config.gz
 test -r /sys/kernel/btf/vmlinux
 cat /sys/kernel/sched_ext/state
 systemctl status scx_loader.service
@@ -668,10 +668,10 @@ scxctl get
 pgrep -af scx_lavd
 ```
 
-Expected results: `CONFIG_LTO_NONE=y`, `CONFIG_MZEN4=y`,
+Expected results: `CONFIG_LTO_CLANG_THIN=y`, `CONFIG_MZEN4=y`,
 `CONFIG_BPF=y`, `CONFIG_BPF_SYSCALL=y`,
 `CONFIG_SCHED_CLASS_EXT=y`, and `CONFIG_DEBUG_INFO_BTF=y`;
-ThinLTO and BORE are not enabled. `/sys/kernel/btf/vmlinux` is readable,
+ThinLTO is enabled and BORE is not enabled. `/sys/kernel/btf/vmlinux` is readable,
 sched_ext is enabled, and `scx_lavd` is running.
 
 The final certificate-embedding image rebuild is a separate repackaging step:
@@ -723,7 +723,7 @@ nix build path:.#nixosConfigurations.workstation.config.system.build.toplevel --
 
 ### AutoFDO and Propeller are not enabled
 
-The selected kernel is non-LTO; AutoFDO and Propeller are not enabled. The
+The selected kernel uses Clang+ThinLTO; AutoFDO and Propeller are not enabled. The
 CachyOS builder exposes AutoFDO separately and requires an LTO build and a
 compatible profile. Do not describe this kernel as profile-guided.
 
