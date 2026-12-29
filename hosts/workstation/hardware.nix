@@ -13,8 +13,8 @@
     inputs.nixos-hardware.nixosModules.common-gpu-amd
   ];
 
-  # Use the upstream prebuilt CachyOS Clang + ThinLTO kernel for Zen 4.
-  # The release branch tracks versions already built and published to its binary cache.
+  # Use the CachyOS Clang + ThinLTO kernel tuned for Zen 4.
+  # Without its upstream cache configured, Nix may build it locally.
   nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
   boot.kernelPackages = pkgs.cachyosKernels."linuxPackages-cachyos-latest-lto-zen4";
 
