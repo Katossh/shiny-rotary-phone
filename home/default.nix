@@ -11,8 +11,6 @@ let
     version = "1.1.2";
   };
 
-  # Use the maintained, reproducibly packaged DSH derivation from numtide.
-  dsh = inputs.llm-agents.packages.${pkgs.system}.dsh;
 in
 {
   imports = [
@@ -47,8 +45,6 @@ in
       wl-clipboard
       opencode-desktop
 
-      # DeepSeek Harness CLI, provided by the pinned numtide Nix package.
-      dsh
 
       # Copy the declarative Russia-direct routing rules to the Wayland
       # clipboard for import through v2rayN's Routing Settings UI.
