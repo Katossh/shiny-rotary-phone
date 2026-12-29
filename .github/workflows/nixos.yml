@@ -96,22 +96,6 @@ jobs:
             extra-substituters = https://noctalia.cachix.org
             extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
 
-      - name: Resolve pinned flake inputs
-        run: |
-          # Lock DSH and refresh the already-declared Hermes v1.1.2 input before any Nix evaluation.
-          nix flake lock --update-input llm-agents --update-input hermes-agent
-          echo "----- GENERATED FLAKE LOCK BEGIN -----"
-          cat flake.lock
-          echo "----- GENERATED FLAKE LOCK END -----"
-
-      - name: Upload generated flake lock
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: resolved-flake-lock
-          path: flake.lock
-          if-no-files-found: error
-          retention-days: 1
-
       - name: Test Bubblewrap isolation boundaries
         run: |
           bubblewrap_out="$(nix build \
