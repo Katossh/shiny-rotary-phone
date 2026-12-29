@@ -127,7 +127,9 @@ if [[ -n "${REAL_BWRAP_BIN:-}" ]]; then
       "$REAL_BASH_BIN" -Eeuo pipefail "$script" "$@"
   }
 
-  run_real_bwrap dev --home "$project" -- bash -c '
+  # The hosted runner cannot configure loopback in an unshared network
+  # namespace. This test targets filesystem mounts, so retain the runner network.
+  run_real_bwrap dev --network --home "$project" -- bash -c '
     for secret in \
       "$HOME/.hermes/credentials.json" \
       "$HOME/.dsh/credentials.json" \
