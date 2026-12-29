@@ -98,14 +98,14 @@ jobs:
       - name: Test Bubblewrap isolation boundaries
         run: |
           bubblewrap_out="$(nix build \
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bubblewrap" \
-            --no-link --print-out-paths --no-update-lock-file --accept-flake-config | sed -n '1p')"
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bubblewrap^out" \
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
           bash_out="$(nix build \
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bashInteractive" \
-            --no-link --print-out-paths --no-update-lock-file --accept-flake-config | sed -n '1p')"
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.bashInteractive^out" \
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
           coreutils_out="$(nix build \
-            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.coreutils" \
-            --no-link --print-out-paths --no-update-lock-file --accept-flake-config | sed -n '1p')"
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.pkgs.coreutils^out" \
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
           REAL_BWRAP_BIN="$bubblewrap_out/bin/bwrap" \
             REAL_BASH_BIN="$bash_out/bin/bash" \
             REAL_ENV_BIN="$coreutils_out/bin/env" \
