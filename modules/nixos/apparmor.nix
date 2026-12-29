@@ -29,6 +29,12 @@ let
     deny owner @{HOME}/.pypirc rw,
     deny owner @{HOME}/.config/sops/age/keys.txt rw,
     deny owner @{HOME}/.password-store/** rw,
+    deny owner @{HOME}/.hermes/** rw,
+    deny owner @{HOME}/.dsh/** rw,
+    deny owner @{HOME}/.config/opencode/** rw,
+    deny owner @{HOME}/.local/share/opencode/** rw,
+    deny owner @{HOME}/.local/state/opencode/** rw,
+    deny owner @{HOME}/.cache/opencode/** rw,
   '';
 
   browserSessionDenials = ''
@@ -66,9 +72,10 @@ let
     /dev/snd/** rw,
   '';
 
-  # Initial GUI profiles deliberately use complain mode. These allow rules
-  # document the intended runtime surface while audit logs reveal additional
-  # paths required by this specific NixOS desktop.
+  # GUI, browser, editor, media and network-client profiles remain in complain
+  # mode until their runtime access and child-process behaviour are reviewed.
+  # The simpler CLI profiles below have explicit, narrow access rules and are
+  # enforced; curl was already enforced independently.
   guiClientProfile = executable: appDataRules: ''
     abi <abi/4.0>,
     include <tunables/global>
@@ -436,17 +443,17 @@ in
       };
 
       jq = {
-        state = "complain";
+        state = "enforce";
         profile = jsonToolProfile (lib.getExe pkgs.jq);
       };
 
       btop = {
-        state = "complain";
+        state = "enforce";
         profile = systemMonitorProfile (lib.getExe pkgs.btop);
       };
 
       fastfetch = {
-        state = "complain";
+        state = "enforce";
         profile = systemInfoProfile (lib.getExe pkgs.fastfetch);
       };
 
