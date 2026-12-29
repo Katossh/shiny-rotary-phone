@@ -237,17 +237,28 @@ through NixOS' `boot.loader.limine.style` options in
 per-entry icons. The default NixOS boot wallpaper is retained because the
 upstream palette theme does not include a wallpaper.
 
-Secure Boot is enabled on the workstation and both `sbctl status` and
-`bootctl status` report it active in User Mode. The enrollment retains the
-Microsoft and firmware-builtin certificates. The MSI firmware is configured
-for Custom mode and the Maximum Security preset.
+The NixOS configuration enables Limine signing, but the firmware's actual
+enforcement state is machine-side and cannot be inferred from a successful
+flake evaluation. Before treating Secure Boot as active, verify all three
+layers on the workstation:
 
-**Firmware caveat:** `sbctl` still reports MSI quirk FQ0001, which warns that
-the firmware may execute EFI images despite a Secure Boot policy violation.
-The Maximum Security preset is selected, but the persistent warning means
-fail-closed enforcement should not be assumed solely from the Secure Boot
-status. Keep the known-good recovery route and do not delete the existing
-`dbx` revocation database.
+```sh
+sudo sbctl status
+sudo sbctl verify
+bootctl status
+```
+
+The firmware must report Secure Boot enabled in User Mode, and the installed
+EFI executables must be signed by an enrolled key. Key generation and
+enrollment remain manual operations; this repository does not modify firmware
+trust databases during a NixOS rebuild.
+
+**Firmware caveat:** the tested MSI firmware previously reported sbctl quirk
+FQ0001, warning that it may execute EFI images despite a Secure Boot policy
+violation. Re-check this warning after firmware or sbctl updates; do not
+assume fail-closed enforcement solely from the reported Secure Boot state.
+Keep a known-good recovery route and do not delete the existing `dbx`
+revocation database.
 This profile does not configure another operating system's boot entries or
 volume encryption.
 
@@ -595,10 +606,10 @@ must be isolated from a potentially hostile kernel-level workload.
   rule file, and allows unmatched devices. It is an audit/selective-control
   layer here, not a USB allowlist or a guarantee against spoofed BadUSB devices.
   Only root can use its IPC interface; the D-Bus interface is disabled.
-- Secure Boot is enabled and Limine is signed with the locally enrolled
-  `sbctl` database key. Removing the forced kernel Lockdown level does not
-  disable firmware Secure Boot or Limine signing. MSI firmware quirk FQ0001
-  remains reported by `sbctl`; see the Secure Boot caveat above.
+- Limine Secure Boot signing is configured and expects manually provisioned
+  `sbctl` keys. Actual firmware enforcement must be checked on the machine;
+  removing the forced kernel Lockdown level does not itself change firmware
+  key enrollment. See the Secure Boot caveat above.
 - The Linux root and Btrfs data subvolumes remain inside the existing LUKS
   container. TPM-backed unlocking is not configured yet.
 
