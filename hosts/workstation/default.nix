@@ -33,12 +33,8 @@
       -j nixos-fw-accept
   '';
 
-  # The single interactive account shared by NixOS and Home Manager.
   starforge.user.username = "katossh";
 
-  # Keep large local model files outside Snapper's /home snapshots. This is
-  # an independently mounted nested Btrfs subvolume; snapshots of @home do
-  # not include the contents of nested subvolumes.
   fileSystems."/home/${config.starforge.user.username}/models" = {
     device = config.fileSystems."/home".device;
     fsType = "btrfs";
@@ -55,29 +51,30 @@
     ./displays.nix
 
     ../../modules/nixos/nixpkgs.nix
-    ../../modules/nixos/xray.nix
     ../../modules/nixos/nix.nix
     ../../modules/nixos/boot.nix
     ../../modules/nixos/scheduling.nix
     ../../modules/nixos/locale.nix
 
+    # Layer 0–2: system foundation, security, storage and basic connectivity.
     ../../modules/nixos/networking.nix
-    ../../modules/nixos/tor.nix
     ../../modules/nixos/security.nix
     ../../modules/nixos/apparmor.nix
     ../../modules/security/bubblewrap
     ../../modules/nixos/usbguard.nix
     ../../modules/nixos/users.nix
-
     ../../modules/nixos/hardware.nix
     ../../modules/nixos/storage.nix
     ../../modules/nixos/snapshots.nix
     ../../modules/nixos/memory.nix
     ../../modules/nixos/power.nix
 
+    # Layer 3: local graphical session and hardware services.
     ../../modules/nixos/audio.nix
     ../../modules/nixos/fonts.nix
     ../../modules/nixos/desktop.nix
+
+    # Layer 4–6: productivity and optional local workloads.
     ../../modules/nixos/development.nix
     ../../modules/nixos/media.nix
     ../../modules/nixos/gaming.nix
@@ -86,6 +83,10 @@
     ../../modules/nixos/virtualisation.nix
     ../../modules/nixos/network-tools.nix
     ../../modules/nixos/observability.nix
+
+    # Final layer: services and clients that may need DPI workarounds or
+    # fetch sources from platforms that may be unreachable.
+    ../../modules/nixos/network-clients.nix
   ];
 
   home-manager = {
@@ -101,6 +102,5 @@
     users.${config.starforge.user.username} = import ../../home;
   };
 
-  # Preserve compatibility defaults from the original installation.
   system.stateVersion = "26.05";
 }
