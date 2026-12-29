@@ -10,10 +10,14 @@ _:
     AllowSuspendThenHibernate=no
   '';
 
-  # Configure the physical power key and expose power-management services to
-  # the desktop shell.
+  # The physical power key must shut the workstation down. Do not let ordinary
+  # shutdown/sleep inhibitors override this action; low-level handle-power-key
+  # inhibitors are still controlled by the application that acquires them.
   services = {
-    logind.settings.Login.HandlePowerKey = "poweroff";
+    logind.settings.Login = {
+      HandlePowerKey = "poweroff";
+      PowerKeyIgnoreInhibited = "yes";
+    };
     upower.enable = true;
     power-profiles-daemon.enable = true;
   };
