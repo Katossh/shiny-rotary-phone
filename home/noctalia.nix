@@ -178,6 +178,30 @@ in
 {
   imports = [ inputs.noctalia.homeModules.default ];
 
+  # Aeri is installed outside Nix by its upstream installer. Keep its XDG
+  # desktop entry declarative so Noctalia can always discover it in Mod+Space.
+  xdg.desktopEntries.ytm-rs = {
+    name = "Aeri";
+    genericName = "Music Player";
+    comment = "Native YouTube Music client";
+    exec = "${config.home.homeDirectory}/.local/lib/ytm-rs/ytm-rs %u";
+    icon = "ytm-rs";
+    terminal = false;
+    categories = [
+      "AudioVideo"
+      "Audio"
+      "Player"
+    ];
+    mimeType = [
+      "x-scheme-handler/ytm-rs"
+      "x-scheme-handler/aeri"
+    ];
+    settings = {
+      Keywords = "youtube;yt;music;player;ytm-rs;";
+      StartupWMClass = "ytm-rs";
+    };
+  };
+
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
