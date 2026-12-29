@@ -640,7 +640,7 @@ overriding the kernel derivation unless intentionally changing the kernel
 build.
 
 This is the CachyOS kernel with the explicit Zen 4 compiler target
-(`CONFIG_MZEN4=y`), with Clang+ThinLTO and without the BORE scheduler patch. The pinned
+(`CONFIG_MZEN4=y`), Clang+ThinLTO, and no BORE scheduler patch. The pinned
 release's CachyOS defconfig enables `CONFIG_DEBUG_INFO_BTF`, `CONFIG_BPF`,
 `CONFIG_BPF_SYSCALL`, and `CONFIG_SCHED_CLASS_EXT`. No local
 `structuredExtraConfig` override is needed: the upstream kernel package
@@ -671,8 +671,8 @@ pgrep -af scx_lavd
 Expected results: `CONFIG_LTO_CLANG_THIN=y`, `CONFIG_MZEN4=y`,
 `CONFIG_BPF=y`, `CONFIG_BPF_SYSCALL=y`,
 `CONFIG_SCHED_CLASS_EXT=y`, and `CONFIG_DEBUG_INFO_BTF=y`;
-ThinLTO is enabled and BORE is not enabled. `/sys/kernel/btf/vmlinux` is readable,
-sched_ext is enabled, and `scx_lavd` is running.
+ThinLTO is enabled and BORE is not enabled. `/sys/kernel/btf/vmlinux` is
+readable, sched_ext is enabled, and `scx_lavd` is running.
 
 The final certificate-embedding image rebuild is a separate repackaging step:
 it disables `CONFIG_X86_DECODER_SELFTEST` only for that image build and does
@@ -680,8 +680,8 @@ not change the kernel configuration.
 
 ### Nix download timeouts and retries
 
-The system-wide settings in `modules/nixos/nix.nix` apply these limits to
-Nix downloads globally, not just to the CachyOS substituter:
+The settings in `modules/nixos/nix.nix` apply these limits to Nix downloads
+globally, including binary-cache transfers:
 
 | Setting | Value | Effect |
 |---|---:|---|
