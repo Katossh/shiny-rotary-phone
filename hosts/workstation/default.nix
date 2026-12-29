@@ -7,17 +7,10 @@
   # threads. Reusable Nix modules leave this at the Nix default.
   nix.settings.cores = 12;
 
-  # Expose a manually started llama.cpp server only to IPv4 clients on the
-  # home Wi-Fi LAN. No llama.cpp service is enabled by default. Match both the
-  # ingress interface and source subnet so non-LAN sources on this NIC are not
-  # accepted by an interface-only rule.
+  # The manually started llama.cpp API is consumed locally by host services.
+  # Do not open port 1234 on the Wi-Fi interface; loopback remains available.
+  # LocalSend alone is exposed to clients on the home Wi-Fi subnet.
   networking.firewall.extraCommands = ''
-    iptables -A nixos-fw \
-      -i wlp7s0 \
-      -s 192.168.0.0/24 \
-      -p tcp --dport 1234 \
-      -j nixos-fw-accept
-
     # LocalSend uses TCP for transfers and UDP for LAN device discovery.
     # Permit both only from clients on the home Wi-Fi subnet.
     iptables -A nixos-fw \
