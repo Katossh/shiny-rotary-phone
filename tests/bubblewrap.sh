@@ -133,6 +133,7 @@ if [[ -n "${REAL_BWRAP_BIN:-}" ]]; then
       "$HOME/.dsh/credentials.json" \
       "$HOME/.config/opencode/auth.json" \
       "$HOME/.local/share/opencode/auth.json" \
+      "$HOME/.local/state/opencode/auth.json" \
       "$HOME/.cache/opencode/auth.json"; do
       if [[ -e "$secret" ]]; then
         printf "Sandbox exposed protected credential: %s\\n" "$secret" >&2
