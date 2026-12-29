@@ -52,7 +52,8 @@
 
         if ! run ${pkgs.bash}/bin/bash \
           ${inputs.terminal-dotfiles}/bin/dots install --no-packages --yes; then
-          printf '%s\\n' "WARNING: terminal-dotfiles could not complete its network-backed setup; Home Manager activation will continue." >&2
+          printf '%s\n' "WARNING: terminal-dotfiles could not complete its network-backed setup; Home Manager activation will continue." >&2
         fi
       '';
 }
+
