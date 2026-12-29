@@ -32,13 +32,20 @@ Update an existing checkout with `git pull --ff-only` before running the install
 2. Partition and format the target disk yourself. Create a FAT32 EFI System Partition and a supported root filesystem (Btrfs, ext4, or XFS).
 3. If the root filesystem is encrypted, open the LUKS container.
 4. Mount the root at `/mnt`, the EFI partition at `/mnt/boot`, and any separate filesystems at their intended paths.
-5. Clone the repository and run the installer:
+5. Fetch the source with Nix's built-in downloader and run the installer.
+   This works on the official NixOS ISO without Git, curl, or wget:
 
 ```sh
-git clone https://github.com/Katossh/shiny-rotary-phone.git /mnt/etc/nixos
-cd /mnt/etc/nixos
-./install.sh
+source="$(nix --extra-experimental-features nix-command eval --raw --impure \
+  --expr '(builtins.fetchTarball "https://github.com/Katossh/shiny-rotary-phone/archive/refs/heads/main.tar.gz")')"
+"$source/install.sh" --install
 ```
+
+Run these commands as root (for example, from `sudo -i`). The installer
+copies the downloaded source archive into /mnt/etc/nixos before evaluating
+the flake. It refuses to copy over a non-empty destination, so an existing
+configuration is never silently overwritten. Git is not used: Nix downloads
+the repository archive and resolves the flake's locked inputs itself.
 
 For an encrypted Btrfs layout, the sequence is typically:
 
