@@ -81,7 +81,7 @@ assert_contains '"open-on-workspace" = "5";'
 # Aeri reports the legacy ytm-rs app ID on Linux and must open on workspace 5.
 aeri_rule=$(grep -A5 -F 'match._props."app-id" = "^ytm-rs$";' "$config" || true)
 if [[ "$aeri_rule" != *'"open-on-workspace" = "5";'* ]]; then
-  printf 'Expected the Aeri (ytm-rs) window rule to target workspace 5.\\n' >&2
+  printf 'Expected the Aeri (ytm-rs) window rule to target workspace 5.\n' >&2
   exit 1
 fi
 
