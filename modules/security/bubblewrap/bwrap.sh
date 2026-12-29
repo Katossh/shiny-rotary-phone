@@ -126,7 +126,6 @@ protected_home_relatives=(
   .cargo/credentials
   .cargo/credentials.toml
   .hermes
-  .dsh
   .config/opencode
   .local/share/opencode
   .local/state/opencode
