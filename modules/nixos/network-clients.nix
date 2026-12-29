@@ -36,8 +36,8 @@ let
 
       preConfigure = (previousAttrs.preConfigure or "") + ''
         export SOURCE_DATE_EPOCH=1793636632
-        export DEV_AGW_PUBLIC_KEY="''${DEV_AGW_PUBLIC_KEY%$'\\n'}"
-        export PROD_AGW_PUBLIC_KEY="''${PROD_AGW_PUBLIC_KEY%$'\\n'}"
+        export DEV_AGW_PUBLIC_KEY="''${DEV_AGW_PUBLIC_KEY%$'\n'}"
+        export PROD_AGW_PUBLIC_KEY="''${PROD_AGW_PUBLIC_KEY%$'\n'}"
       '';
     }
   );
