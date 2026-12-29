@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-readonly REPOSITORY_URL="https://github.com/Katossh/shiny-rotary-phone.git"
 readonly HOST_NAME="workstation"
 readonly INSTALL_ROOT="/mnt"
 readonly INSTALL_REPO="/mnt/etc/nixos"
@@ -449,11 +448,9 @@ run_install() {
   require_nixos
   require_command nixos-install
   require_command nixos-enter
-  check_repository_profile
   check_target_layout
-
-  [[ "$REPO_DIR" == "$INSTALL_REPO" ]] \
-    || die "For a fresh install, clone this repository to $INSTALL_REPO and run the script from there."
+  prepare_install_repository
+  check_repository_profile
 
   # Generate hardware details from the mounted target. Existing destination
   # content is backed up before a validated replacement is installed.
@@ -519,7 +516,6 @@ main() {
     fi
   fi
 
-  prepare_install_repository
   configure_nix
 
   if [[ "$MODE" == "install" ]]; then
