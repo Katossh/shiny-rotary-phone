@@ -13,8 +13,19 @@
     inputs.nixos-hardware.nixosModules.common-gpu-amd
   ];
 
-  # Use the upstream prebuilt CachyOS Clang + ThinLTO kernel for Zen 4.
-  # The release branch tracks versions already built and published to its binary cache.
+  # Disable libinput's debounce filter only for the workstation's VXE receiver.
+  # ModelBouncingKeys is an internal libinput quirk, so keep the match narrow.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [VXE NordicMouse 1K receiver]
+    MatchUdevType=mouse
+    MatchBus=usb
+    MatchVendor=0x3554
+    MatchProduct=0xF58A
+    ModelBouncingKeys=1
+  '';
+
+  # Use the CachyOS Clang + ThinLTO kernel tuned for Zen 4.
+  # Without its upstream cache configured, Nix may build it locally.
   nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
   boot.kernelPackages = pkgs.cachyosKernels."linuxPackages-cachyos-latest-lto-zen4";
 

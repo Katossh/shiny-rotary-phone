@@ -1,7 +1,7 @@
 {
   inputs,
   pkgs,
-  starforgeUsername,
+  workstationUsername,
   ...
 }:
 
@@ -76,8 +76,8 @@ in
   ];
 
   home = {
-    username = starforgeUsername;
-    homeDirectory = "/home/${starforgeUsername}";
+    username = workstationUsername;
+    homeDirectory = "/home/${workstationUsername}";
     stateVersion = "26.05";
 
     packages = with pkgs; [

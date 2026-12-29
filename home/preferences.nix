@@ -194,7 +194,7 @@ in
   config.assertions = lib.mapAttrsToList (outputName: output: {
     assertion = output.mode != null || output.scale != null || output.position != null;
     message = ''
-      Starforge output "${outputName}" must set at least one of mode,
+      Niri output "${outputName}" must set at least one of mode,
       scale, or position.
     '';
   }) config.starforge.user.desktop.monitors;

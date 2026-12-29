@@ -138,12 +138,11 @@ in
             "open-on-workspace" = "5";
           };
         }
-        # Keep five named workspaces available; Niri always maintains one trailing empty workspace.
+        # Keep four base workspaces; workspace 5 is created only when targeted.
         { workspace._args = [ "1" ]; }
         { workspace._args = [ "2" ]; }
         { workspace._args = [ "3" ]; }
         { workspace._args = [ "4" ]; }
-        { workspace._args = [ "5" ]; }
         {
           # Games: Steam and its game windows, osu!, and Genshin/Anime Game Launcher.
           window-rule = {

@@ -130,6 +130,10 @@ protected_home_relatives=(
   .config/git/credential
   .config/Code/User/globalStorage
   .config/gcloud
+  .config/v2rayN
+  .config/azure
+  .config/terraform.d
+  .terraform.d
   .config/rclone
   .config/sops
   .config/containers
@@ -154,6 +158,30 @@ if [[ -n ${HOME:-} ]]; then
   home_real="$(realpath -e -- "$HOME" 2>/dev/null)" || die "cannot resolve HOME"
 fi
 
+is_protected_home_path() {
+  local candidate="$1"
+  local relative_path protected_path protected_real
+
+  for relative_path in "${protected_home_relatives[@]}"; do
+    protected_path="$home_real/$relative_path"
+    [[ -e "$protected_path" || -L "$protected_path" ]] || continue
+    protected_real="$(realpath -e -- "$protected_path" 2>/dev/null)" || continue
+
+    case "$protected_real" in
+      "$home_real"/*) ;;
+      *) continue ;;
+    esac
+
+    if [[ "$candidate" == "$protected_real" ||
+      "$candidate" == "$protected_real/"* ||
+      "$protected_real" == "$candidate/"* ]]; then
+      return 0
+    fi
+  done
+
+  return 1
+}
+
 if [[ -n "$workspace_input" ]]; then
   [[ -d "$workspace_input" ]] || die "workspace is not a directory: $workspace_input"
   workspace="$(cd -- "$workspace_input" && pwd -P)" || die "cannot resolve workspace: $workspace_input"
@@ -169,18 +197,9 @@ if [[ -n "$workspace_input" ]]; then
   if [[ -n "$home_real" ]]; then
     [[ "$workspace" != "$home_real" && "$home_real" != "$workspace/"* ]] || die "refusing to expose the host home directory or a directory containing it"
 
-    for relative_path in "${protected_home_relatives[@]}"; do
-      protected_path="$home_real/$relative_path"
-      [[ -e "$protected_path" || -L "$protected_path" ]] || continue
-      protected_real="$(realpath -e -- "$protected_path" 2>/dev/null)" || continue
-      case "$protected_real" in
-        "$home_real"/*) ;;
-        *) continue ;;
-      esac
-      if [[ "$workspace" == "$protected_real" || "$workspace" == "$protected_real/"* || "$protected_real" == "$workspace/"* ]]; then
-        die "workspace overlaps a protected credential or application-data path: $protected_path"
-      fi
-    done
+    if is_protected_home_path "$workspace"; then
+      die "workspace overlaps a protected credential or application-data path: $workspace"
+    fi
   fi
 fi
 
@@ -337,6 +356,15 @@ if [[ "$profile" == dev && "$cargo_cache_enabled" -eq 1 && -n "$home_real" ]]; t
     printf 'bwrap: --cargo-cache requested, but ~/.cargo/registry does not exist; continuing without it\n' >&2
   }
   if [[ -n ${cargo_registry:-} && -d "$cargo_registry" ]]; then
+    case "$cargo_registry" in
+      "$home_real"/*) ;;
+      *) die "refusing to expose a Cargo registry outside the host home directory: $cargo_registry" ;;
+    esac
+
+    if is_protected_home_path "$cargo_registry"; then
+      die "refusing to expose a Cargo registry that overlaps protected data: $cargo_registry"
+    fi
+
     bwrap_args+=(--bind "$cargo_registry" /tmp/cargo-home/registry)
   fi
 fi
@@ -362,15 +390,15 @@ else
 fi
 
 # Pass only conventional, non-secret compiler/build variables from a Nix
-# development shell. Tokens, SSH agents, and arbitrary host environment are
-# deliberately not inherited.
+# development shell. Tokens, SSH agents, GOPROXY credentials, and arbitrary
+# host environment are deliberately not inherited.
 if [[ "$profile" == dev ]]; then
   for variable in \
     CC CXX CPP AR AS LD RANLIB STRIP OBJCOPY \
     CFLAGS CXXFLAGS CPPFLAGS LDFLAGS \
     PKG_CONFIG_PATH PKG_CONFIG_LIBDIR CMAKE_PREFIX_PATH CMAKE_GENERATOR \
     RUSTFLAGS CARGO_BUILD_TARGET GOFLAGS CGO_ENABLED \
-    CGO_CFLAGS CGO_CPPFLAGS CGO_CXXFLAGS CGO_LDFLAGS GOPROXY; do
+    CGO_CFLAGS CGO_CPPFLAGS CGO_CXXFLAGS CGO_LDFLAGS; do
     value=${!variable-}
     if [[ -n "$value" ]]; then
       bwrap_args+=(--setenv "$variable" "$value")

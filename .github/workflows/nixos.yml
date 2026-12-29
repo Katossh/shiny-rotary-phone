@@ -71,7 +71,7 @@ jobs:
   validate:
     name: Validate Nix configuration
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Check out repository
@@ -111,6 +111,7 @@ jobs:
           bash -n tests/niri-layout-preset.sh
           bash -n tests/niri-move-window-workspace.sh
           bash -n tests/niri-keybindings.sh
+          bash -n tests/bubblewrap.sh
           bash -n home/scripts/niri-focus-adjacent-window.sh
           bash -n home/scripts/arch-gaming.sh
           bash -n tests/niri-focus-adjacent-window.sh
@@ -125,8 +126,11 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             accept-flake-config = true
-            extra-substituters = https://cache.lantian.pub/lantian https://noctalia.cachix.org
-            extra-trusted-public-keys = lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+            extra-substituters = https://noctalia.cachix.org
+            extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+
+      - name: Test Bubblewrap isolation boundaries
+        run: bash tests/bubblewrap.sh modules/security/bubblewrap/bwrap.sh
 
       - name: Check formatting
         run: |
@@ -194,6 +198,23 @@ jobs:
             --no-link \
             --no-update-lock-file \
             --accept-flake-config
+
+      - name: Build Amnezia VPN package
+        run: |
+          nix build \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.programs.amnezia-vpn.package" \
+            --no-link \
+            --no-update-lock-file \
+            --accept-flake-config
+
+      - name: Build Aeri desktop client
+        run: |
+          aeri_drv="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.environment.systemPackages" \
+            --apply 'packages: (builtins.head (builtins.filter (package: (package.pname or package.name) == "aeri") packages)).drvPath' \
+            --no-update-lock-file \
+            --accept-flake-config)"
+          nix build "$aeri_drv" --no-link --no-update-lock-file --accept-flake-config
 
       - name: Verify Home Manager target enumeration
         run: |
@@ -557,8 +578,8 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
             accept-flake-config = true
-            extra-substituters = https://cache.lantian.pub/lantian https://noctalia.cachix.org
-            extra-trusted-public-keys = lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+            extra-substituters = https://noctalia.cachix.org
+            extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
 
       # Cache names are public configuration. Only check for the write token
       # on trusted pushes to main; never expose it to pull-request workflows.

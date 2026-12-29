@@ -303,7 +303,6 @@ security_audit() {
   printf 'Review the output before changing Secure Boot, AppArmor, USBGuard, or kernel settings.\n\n'
 }
 
-
 DOCTOR_ERROR_COUNT=0
 DOCTOR_WARNING_COUNT=0
 DOCTOR_UNKNOWN_COUNT=0
@@ -328,29 +327,43 @@ doctor_report() {
   esac
 }
 
-doctor_check_system_unit() {
-  local unit="$1"
-  local label="$2"
+doctor_check_unit() {
+  local scope="$1"
+  local unit="$2"
+  local label="$3"
+  local manager_name="systemd"
+  local unit_kind="unit"
+  local status_command="systemctl status"
+  local journal_command="journalctl -u"
   local load_state state
+  local -a manager_args=()
 
-  load_state="$(systemctl show --property=LoadState --value "$unit" 2>/dev/null || true)"
-  state="$(systemctl is-active "$unit" 2>/dev/null || true)"
+  if [[ "$scope" == "user" ]]; then
+    manager_args=(--user)
+    manager_name="the user systemd manager"
+    unit_kind="user unit"
+    status_command="systemctl --user status"
+    journal_command="journalctl --user -u"
+  fi
+
+  load_state="$(systemctl "${manager_args[@]}" show --property=LoadState --value "$unit" 2>/dev/null || true)"
+  state="$(systemctl "${manager_args[@]}" is-active "$unit" 2>/dev/null || true)"
 
   case "$load_state" in
     not-found)
-      doctor_report ERROR "$label" "unit $unit was not found although the workstation profile expects it" \
-        "Check the active system generation and the module that declares $unit."
+      doctor_report ERROR "$label" "$unit_kind $unit was not found" \
+        "Check the active generation and the module that declares $unit."
       return
       ;;
     masked)
-      doctor_report ERROR "$label" "unit $unit is masked" \
-        "Inspect with: systemctl status $unit --no-pager"
+      doctor_report ERROR "$label" "$unit is masked" \
+        "Inspect with: $status_command $unit --no-pager"
       return
       ;;
     loaded) ;;
     *)
-      doctor_report UNKNOWN "$label" "systemd could not determine the load state of $unit" \
-        "Inspect with: systemctl status $unit --no-pager"
+      doctor_report UNKNOWN "$label" "$manager_name could not determine the load state of $unit" \
+        "Inspect with: $status_command $unit --no-pager"
       return
       ;;
   esac
@@ -361,61 +374,15 @@ doctor_check_system_unit() {
       ;;
     inactive|failed|dead)
       doctor_report ERROR "$label" "$unit is $state" \
-        "Inspect with: systemctl status $unit --no-pager; journalctl -u $unit -b --no-pager -n 80"
+        "Inspect with: $status_command $unit --no-pager; $journal_command $unit -b --no-pager -n 80"
       ;;
     activating|deactivating|reloading)
       doctor_report WARN "$label" "$unit is $state" \
-        "Re-check with: systemctl status $unit --no-pager"
+        "Re-check with: $status_command $unit --no-pager"
       ;;
     *)
       doctor_report UNKNOWN "$label" "systemd returned state '${state:-no response}' for $unit" \
-        "Inspect with: systemctl status $unit --no-pager"
-      ;;
-  esac
-}
-
-doctor_check_user_unit() {
-  local unit="$1"
-  local label="$2"
-  local load_state state
-
-  load_state="$(systemctl --user show --property=LoadState --value "$unit" 2>/dev/null || true)"
-  state="$(systemctl --user is-active "$unit" 2>/dev/null || true)"
-
-  case "$load_state" in
-    not-found)
-      doctor_report ERROR "$label" "user unit $unit was not found in the active session" \
-        "Check the active Home Manager generation and the module that declares $unit."
-      return
-      ;;
-    masked)
-      doctor_report ERROR "$label" "user unit $unit is masked" \
-        "Inspect with: systemctl --user status $unit --no-pager"
-      return
-      ;;
-    loaded) ;;
-    *)
-      doctor_report UNKNOWN "$label" "the user systemd manager could not determine the load state of $unit" \
-        "Inspect with: systemctl --user status $unit --no-pager"
-      return
-      ;;
-  esac
-
-  case "$state" in
-    active)
-      doctor_report OK "$label" "$unit is active"
-      ;;
-    inactive|failed|dead)
-      doctor_report ERROR "$label" "$unit is $state" \
-        "Inspect with: systemctl --user status $unit --no-pager; journalctl --user -u $unit -b --no-pager -n 80"
-      ;;
-    activating|deactivating|reloading)
-      doctor_report WARN "$label" "$unit is $state" \
-        "Re-check with: systemctl --user status $unit --no-pager"
-      ;;
-    *)
-      doctor_report UNKNOWN "$label" "systemd returned state '${state:-no response}' for $unit" \
-        "Inspect with: systemctl --user status $unit --no-pager"
+        "Inspect with: $status_command $unit --no-pager"
       ;;
   esac
 }
@@ -428,7 +395,7 @@ run_doctor() {
   DOCTOR_UNKNOWN_COUNT=0
   DOCTOR_SKIPPED_COUNT=0
 
-  printf '\nStarforge system diagnostics (read-only)\n'
+  printf '\nWorkstation system diagnostics (read-only)\n'
   printf '%s\n' '========================================='
   printf 'Host: %s\n' "$(hostname)"
   printf 'Date: %s\n' "$(date --iso-8601=seconds)"
@@ -475,15 +442,15 @@ run_doctor() {
   fi
 
   printf '\nRequired system services\n'
-  doctor_check_system_unit "NetworkManager.service" "NetworkManager"
-  doctor_check_system_unit "apparmor.service" "AppArmor"
-  doctor_check_system_unit "usbguard.service" "USBGuard"
-  doctor_check_system_unit "libvirtd.socket" "Libvirt management socket"
+  doctor_check_unit system "NetworkManager.service" "NetworkManager"
+  doctor_check_unit system "apparmor.service" "AppArmor"
+  doctor_check_unit system "usbguard.service" "USBGuard"
+  doctor_check_unit system "libvirtd.socket" "Libvirt management socket"
   local -a snapper_configs=(/etc/snapper/configs/*)
   if [[ -e "${snapper_configs[0]}" ]]; then
-    doctor_check_system_unit "prepare-btrfs-snapshots.service" "Btrfs snapshot preparation"
-    doctor_check_system_unit "snapper-timeline.timer" "Snapper timeline timer"
-    doctor_check_system_unit "snapper-cleanup.timer" "Snapper cleanup timer"
+    doctor_check_unit system "prepare-btrfs-snapshots.service" "Btrfs snapshot preparation"
+    doctor_check_unit system "snapper-timeline.timer" "Snapper timeline timer"
+    doctor_check_unit system "snapper-cleanup.timer" "Snapper cleanup timer"
   else
     doctor_report SKIP "Btrfs snapshot services" "Snapper is not configured on this host"
   fi
@@ -499,10 +466,10 @@ run_doctor() {
       "Inspect with: systemctl --user status"
   else
     doctor_report OK "Wayland user manager" "the user systemd manager is reachable"
-    doctor_check_user_unit "noctalia.service" "Noctalia shell"
-    doctor_check_user_unit "pipewire.service" "PipeWire"
-    doctor_check_user_unit "pipewire-pulse.service" "PipeWire PulseAudio compatibility"
-    doctor_check_user_unit "wireplumber.service" "WirePlumber"
+    doctor_check_unit user "noctalia.service" "Noctalia shell"
+    doctor_check_unit user "pipewire.service" "PipeWire"
+    doctor_check_unit user "pipewire-pulse.service" "PipeWire PulseAudio compatibility"
+    doctor_check_unit user "wireplumber.service" "WirePlumber"
   fi
 
   printf '\nStorage\n'
@@ -585,7 +552,7 @@ show_recovery() {
   local system_profile="/nix/var/nix/profiles/system"
   local current_generation
 
-  printf '\nStarforge recovery guide (read-only)\n'
+  printf '\nWorkstation recovery guide (read-only)\n'
   printf '%s\n' '======================================'
   printf 'This command only inspects generation metadata and prints instructions.\n'
   printf 'It does not rebuild, switch, roll back, change boot entries, or restore files.\n\n'

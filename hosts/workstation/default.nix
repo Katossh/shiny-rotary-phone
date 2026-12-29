@@ -95,7 +95,7 @@
 
     extraSpecialArgs = {
       inherit inputs;
-      starforgeUsername = config.starforge.user.username;
+      workstationUsername = config.starforge.user.username;
     };
 
     users.${config.starforge.user.username} = import ../../home;

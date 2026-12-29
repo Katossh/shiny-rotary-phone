@@ -1,6 +1,6 @@
 # User configuration
 
-Starforge currently ships one supported machine profile: `workstation`.
+This repository currently supports one machine profile: `workstation`.
 It is intentionally not a generic multi-host installer or a collection of
 selectable profiles.
 
@@ -315,25 +315,29 @@ did not provide any additional template or palette files to migrate.
 
 ### Niri workspaces
 
-Niri declares five persistent named workspaces: `"1"` through `"5"`.
-Workspaces 1–3 are general-purpose: no application is pinned to them.
-Workspace 4 is reserved for games, and workspace 5 is reserved for
-communication apps. Niri also maintains an empty dynamic workspace at the end
-of each monitor; on this single-monitor setup it initially occupies position
-6. `Mod+1` through `Mod+5` focus the five named workspaces.
+Niri keeps four persistent named workspaces: `"1"` through `"4"`.
+Workspaces 1–3 are general-purpose; no application is pinned to them.
+Workspace 4 is reserved for games. Workspace 5 is not predeclared: Niri
+creates it when an application is routed there or a user targets it.
+Aeri and communication apps use workspace 5. Niri also maintains one empty
+trailing workspace on each monitor. Before workspace 5 is created, that is
+the next available workspace; after workspace 5 is occupied, the trailing
+empty workspace moves to position 6.
+
+`Mod+1` through `Mod+5` focus the corresponding named workspace.
 `Mod+Ctrl+1` through `Mod+Ctrl+5` move only the focused window to the
 matching named workspace; other windows in its column stay behind.
 `Mod+Ctrl+Page_Up` / `Mod+Ctrl+Page_Down` move the entire focused column
-to the previous/next named workspace. No movement shortcut targets a workspace
-outside the five named workspaces.
+to the previous/next named workspace. Directional movement stops at
+workspaces 1 and 5 rather than entering Niri's trailing empty workspace.
 
-The five named workspaces remain present even when empty. Niri also keeps
-its normal empty trailing workspace automatically; it is not one of the
-five named workspaces and has no dedicated numeric shortcut.
+The four base workspaces remain present even when empty. Workspace 5 appears
+only when an application or user targets it; Niri then keeps its normal empty
+trailing workspace after it.
 
 #### Automatic application placement
 
-Only games and communication apps have automatic workspace assignments:
+Games, Aeri, and communication apps have automatic workspace assignments:
 
 | Workspace | Purpose | Applications |
 | --- | --- | --- |
@@ -341,12 +345,12 @@ Only games and communication apps have automatic workspace assignments:
 | `2` | General | No automatic application placement |
 | `3` | General | No automatic application placement |
 | `4` | Games | Steam and Steam games, osu!, Genshin / Anime Game Launcher |
-| `5` | Communication | Discord, Telegram, LocalSend |
+| `5` | On demand | Aeri, Discord, Telegram, LocalSend |
 | Trailing | Dynamic | Niri-managed empty workspace; no shortcut targets it |
 
 These are opening rules: they apply when a window is created, not retroactively
 to windows that are already open. Move an existing window to the game or
-communication workspace with `Mod+Ctrl+4` or `Mod+Ctrl+5`.
+on-demand workspace with `Mod+Ctrl+4` or `Mod+Ctrl+5`.
 Browsers, terminals, editors, utilities, media applications, and any other app
 without a matching rule open on the currently focused workspace by default;
 none is pinned to workspaces 1–3. If an application is not routed as expected,
@@ -512,7 +516,7 @@ verify with `openrgb --list-devices` and
   boot, and detected-device configuration; do not hand-edit it for routine
   personalization.
 
-When adapting Starforge to another computer, replace the host-specific
+When adapting this configuration to another computer, replace the host-specific
 hardware modules and device rules with ones appropriate to the actual CPU/GPU
 and peripherals. Regenerate `hardware-configuration.nix` for the target
 machine and review it rather than copying this workstation's disk and device
@@ -632,7 +636,7 @@ sudo nixos-rebuild test --flake .#workstation
 ## CachyOS kernel
 
 The workstation uses the upstream CachyOS
-`linuxPackages-cachyos-latest-zen4` derivation from the `release` branch of
+`linuxPackages-cachyos-latest-lto-zen4` derivation from the `release` branch of
 `nix-cachyos-kernel`. The input is pinned in `flake.lock`, and the host uses
 `inputs.nix-cachyos-kernel.overlays.pinned` to select the Nixpkgs revision
 associated with that upstream package. Keep this matching overlay and avoid
@@ -640,7 +644,7 @@ overriding the kernel derivation unless intentionally changing the kernel
 build.
 
 This is the CachyOS kernel with the explicit Zen 4 compiler target
-(`CONFIG_MZEN4=y`), without ThinLTO or the BORE scheduler patch. The pinned
+(`CONFIG_MZEN4=y`), Clang+ThinLTO, and no BORE scheduler patch. The pinned
 release's CachyOS defconfig enables `CONFIG_DEBUG_INFO_BTF`, `CONFIG_BPF`,
 `CONFIG_BPF_SYSCALL`, and `CONFIG_SCHED_CLASS_EXT`. No local
 `structuredExtraConfig` override is needed: the upstream kernel package
@@ -648,9 +652,9 @@ already provides the required BTF, BPF, and `sched_ext` configuration.
 
 ### BTF and sched_ext
 
-BTF is required by `scx_lavd`. It is enabled in the upstream non-LTO Zen 4
+BTF is required by `scx_lavd`. It is enabled in the upstream ThinLTO Zen 4
 kernel configuration together with BPF and `sched_ext`; the host does not
-need to patch or rebuild the kernel to restore it. The NixOS
+need to patch the kernel configuration to restore it. The NixOS
 `services.scx-loader` module starts `scx_lavd` in Auto mode with the
 `--performance` argument. Ananicy-cpp is disabled to avoid overlapping
 scheduling policy. The loader exposes `scxctl` for runtime inspection and
@@ -660,7 +664,7 @@ After activation and reboot, verify the kernel and scheduler state:
 
 ```sh
 uname -r
-zgrep -E '^(CONFIG_(LTO_NONE|MZEN4|BPF|BPF_SYSCALL|SCHED_CLASS_EXT|DEBUG_INFO_BTF)=|# CONFIG_(LTO_CLANG_THIN|SCHED_BORE) is not set)' /proc/config.gz
+zgrep -E '^(CONFIG_(LTO_CLANG_THIN|MZEN4|BPF|BPF_SYSCALL|SCHED_CLASS_EXT|DEBUG_INFO_BTF)=|# CONFIG_(LTO_NONE|SCHED_BORE) is not set)' /proc/config.gz
 test -r /sys/kernel/btf/vmlinux
 cat /sys/kernel/sched_ext/state
 systemctl status scx_loader.service
@@ -668,11 +672,11 @@ scxctl get
 pgrep -af scx_lavd
 ```
 
-Expected results: `CONFIG_LTO_NONE=y`, `CONFIG_MZEN4=y`,
+Expected results: `CONFIG_LTO_CLANG_THIN=y`, `CONFIG_MZEN4=y`,
 `CONFIG_BPF=y`, `CONFIG_BPF_SYSCALL=y`,
 `CONFIG_SCHED_CLASS_EXT=y`, and `CONFIG_DEBUG_INFO_BTF=y`;
-ThinLTO and BORE are not enabled. `/sys/kernel/btf/vmlinux` is readable,
-sched_ext is enabled, and `scx_lavd` is running.
+ThinLTO is enabled and BORE is not enabled. `/sys/kernel/btf/vmlinux` is
+readable, sched_ext is enabled, and `scx_lavd` is running.
 
 The final certificate-embedding image rebuild is a separate repackaging step:
 it disables `CONFIG_X86_DECODER_SELFTEST` only for that image build and does
@@ -680,8 +684,8 @@ not change the kernel configuration.
 
 ### Nix download timeouts and retries
 
-The system-wide settings in `modules/nixos/nix.nix` apply these limits to
-Nix downloads globally, not just to the CachyOS substituter:
+The settings in `modules/nixos/nix.nix` apply these limits to Nix downloads
+globally, including binary-cache transfers:
 
 | Setting | Value | Effect |
 |---|---:|---|
@@ -696,52 +700,21 @@ Transient failures are retried, while permanent HTTP errors are not.
 
 ### Binary cache and updates
 
-The system Nix daemon uses the upstream CachyOS/Lantian cache and the
-Noctalia cache:
+The flake and NixOS daemon trust the Noctalia Cachix cache:
 
-- CachyOS substituter: `https://cache.lantian.pub/lantian`
-- CachyOS signing key: `lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=`
-- Noctalia substituter: `https://noctalia.cachix.org`
-- Noctalia signing key: `noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=`
+- Substituter: `https://noctalia.cachix.org`
+- Signing key: `noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=`
 
-The Lantian URL and key above are the replacement values published by the
-maintainer of `nix-cachyos-kernel` and embedded in the exact kernel flake
-revision pinned in `flake.lock`. The previous Lantian cache host was taken
-offline after its infrastructure was compromised in October 2026. Do not
-restore the former `attic.xuyh0120.win/lantian` endpoint or its old signing
-key.
-
-A Nix cache signing key is a security trust decision: Nix accepts store paths
-signed by that key, including executable software. Keep this key only while
-you trust the upstream CachyOS-kernel cache maintainer, and verify any future
-URL/key rotation against the upstream
-[nix-cachyos-kernel repository](https://github.com/xddxdd/nix-cachyos-kernel).
-The NixOS module and the root flake both configure the new cache; the CI
-workflow uses the same URL/key so a manually requested full-system build can
-download the published kernel instead of compiling it locally.
-
-The cache does not alter the kernel derivation or its configuration. The
-workstation continues to use the non-LTO Zen 4 package through the matching
-`pinned` overlay. In particular, BTF must remain enabled for the configured
-`scx_lavd` scheduler: the upstream CachyOS defconfig supplies
-`CONFIG_DEBUG_INFO_BTF=y`, `CONFIG_BPF=y`,
-`CONFIG_BPF_SYSCALL=y`, and `CONFIG_SCHED_CLASS_EXT=y`. No local
-`structuredExtraConfig` override is needed or added.
-
-A cache hit is not guaranteed: network errors, unavailable artifacts, or a
-different kernel derivation can still cause Nix to build locally. Keep the
-`release` branch input and `overlays.pinned` together; upstream documents
-that the pinned overlay matches the Nixpkgs revision used to build its cached
-kernels.
+The Lantian substituter and signing key are intentionally not configured.
+The CachyOS kernel overlay remains enabled, but without a trusted matching
+binary cache Nix may need to build the kernel locally. Do not re-add a cache
+or signing key without an explicit trust review.
 
 Verify the effective daemon settings after applying the configuration:
 
 ```sh
 nix show-config | grep -E '^(substituters|extra-substituters|trusted-public-keys|extra-trusted-public-keys) ='
 ```
-
-The output should include `https://cache.lantian.pub/lantian` and the
-`lantian:` key, in addition to the Noctalia cache and its key.
 
 Update only this input when reviewing a new CachyOS kernel:
 
@@ -754,7 +727,7 @@ nix build path:.#nixosConfigurations.workstation.config.system.build.toplevel --
 
 ### AutoFDO and Propeller are not enabled
 
-The selected kernel is non-LTO; AutoFDO and Propeller are not enabled. The
+The selected kernel uses Clang+ThinLTO; AutoFDO and Propeller are not enabled. The
 CachyOS builder exposes AutoFDO separately and requires an LTO build and a
 compatible profile. Do not describe this kernel as profile-guided.
 
@@ -772,6 +745,25 @@ or virtual machines may be able to exploit CPU side channels to access data
 across security boundaries. Check the active policy with
 `cat /proc/cmdline` and `grep . /sys/devices/system/cpu/vulnerabilities/*`.
 Keep the previous boot generation until the new kernel has booted.
+
+## Secure Boot
+
+The Limine configuration enables Secure Boot signing. It expects the machine's
+`sbctl` keys to have been created and enrolled manually; this repository does
+not generate or enroll firmware keys automatically.
+
+Before activating the Limine Secure Boot configuration, inspect the current
+firmware and signing state:
+
+```sh
+sudo sbctl status
+sudo sbctl verify
+```
+
+If firmware reports Setup Mode or Secure Boot disabled, the firmware is not
+yet enforcing the enrolled keys. Complete key creation and enrollment using
+the `sbctl` procedure for the machine before enabling Secure Boot in firmware.
+Do not change firmware trust state as part of an ordinary NixOS rebuild.
 
 ## Kernel runtime tuning
 
