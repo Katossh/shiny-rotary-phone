@@ -150,6 +150,13 @@ in
           };
         }
         {
+          # Aeri's Linux window uses the legacy app ID ytm-rs.
+          window-rule = {
+            match._props."app-id" = "^ytm-rs$";
+            "open-on-workspace" = "5";
+          };
+        }
+        {
           # Float Noctalia's settings window.
           window-rule = {
             match._props."app-id" = "^dev\\.noctalia\\.Noctalia$";

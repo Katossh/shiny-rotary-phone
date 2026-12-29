@@ -78,6 +78,13 @@ done
 assert_absent '{ workspace._args = [ "6" ]; }'
 assert_contains '"open-on-workspace" = "5";'
 
+# Aeri reports the legacy ytm-rs app ID on Linux and must open on workspace 5.
+aeri_rule=$(grep -A5 -F 'match._props."app-id" = "^ytm-rs$";' "$config" || true)
+if [[ "$aeri_rule" != *'"open-on-workspace" = "5";'* ]]; then
+  printf '%s\n' 'Expected the Aeri (ytm-rs) window rule to target workspace 5.' >&2
+  exit 1
+fi
+
 # Direct switching and focused-window transfers can still target workspace 5.
 for workspace in 1 2 3 4 5; do
   assert_contains "\"Mod+$workspace\""
