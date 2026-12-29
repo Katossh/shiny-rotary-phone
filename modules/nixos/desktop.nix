@@ -13,12 +13,14 @@
     };
   };
 
-  # Pass rapid mouse button transitions through to the compositor instead of
-  # letting libinput's mechanical debounce filter suppress them. This also
-  # exposes genuine switch chatter from worn buttons.
+  # Disable libinput's debounce filter only for the workstation's VXE receiver.
+  # ModelBouncingKeys is an internal libinput quirk, so keep the match narrow.
   environment.etc."libinput/local-overrides.quirks".text = ''
-    [Disable mouse button debouncing]
+    [VXE NordicMouse 1K receiver]
     MatchUdevType=mouse
+    MatchBus=usb
+    MatchVendor=0x3554
+    MatchProduct=0xF58A
     ModelBouncingKeys=1
   '';
 
