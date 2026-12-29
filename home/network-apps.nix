@@ -20,7 +20,10 @@ let
       hash = "sha256-jMouemfo59Ibp5KWOLGMWtHHejIpwRBbaH3RUit8P8Y=";
     };
 
-    nativeBuildInputs = [ pkgs.gnutar pkgs.xz ];
+    nativeBuildInputs = [
+      pkgs.gnutar
+      pkgs.xz
+    ];
     dontUnpack = true;
     dontPatchELF = true;
     dontPatchShebangs = true;
@@ -41,7 +44,11 @@ let
 
   dshNodeRuntime = pkgs.buildFHSEnv {
     name = "dsh-node-runtime";
-    targetPkgs = _: [ dshNode pkgs.cacert pkgs.xdg-utils ];
+    targetPkgs = _: [
+      dshNode
+      pkgs.cacert
+      pkgs.xdg-utils
+    ];
     runScript = "${dshNode}/bin/npx";
   };
 
@@ -108,4 +115,3 @@ in
     };
   };
 }
-
