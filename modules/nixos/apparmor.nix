@@ -16,6 +16,7 @@ let
     deny owner @{HOME}/.config/azure/** rw,
     deny owner @{HOME}/.config/gh/** rw,
     deny owner @{HOME}/.config/gcloud/** rw,
+    deny owner @{HOME}/.config/v2rayN/** rw,
     deny owner @{HOME}/.kube/** rw,
     deny owner @{HOME}/.docker/config.json rw,
     deny owner @{HOME}/.config/containers/auth.json rw,
