@@ -400,8 +400,7 @@ in
       # Limine/firmware measurements require the Secure Boot separator component.
       environment.etc."pcrlock.d".source = staticMeasurements;
 
-      systemd.services.systemd-pcrlock-secureboot-policy.unitConfig.ConditionSecurity =
-        "uefi-secureboot";
+      systemd.services.systemd-pcrlock-secureboot-policy.unitConfig.ConditionSecurity = "uefi-secureboot";
       systemd.services.systemd-pcrlock-secureboot-authority.unitConfig.ConditionSecurity =
         "uefi-secureboot";
 
