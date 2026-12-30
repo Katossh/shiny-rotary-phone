@@ -30,7 +30,8 @@ let
     else
       null;
   espMountPoint = cfg.efiMountPoint;
-  espMountUnit = "${utils.escapeSystemdPath espMountPoint}.mount";
+  initrdEspMountPoint = "/sysroot${espMountPoint}";
+  espMountUnit = "${utils.escapeSystemdPath initrdEspMountPoint}.mount";
   espFilesystem = config.fileSystems.${espMountPoint} or null;
   espAvailable = espFilesystem != null && espFilesystem.fsType == "vfat";
   pcrlockConfigured =
@@ -78,12 +79,12 @@ let
     runtimeInputs = [
       pkgs.coreutils
       pkgs.findutils
-      config.systemd.package
+      config.boot.initrd.systemd.package
     ];
     text = ''
       set -euo pipefail
 
-      esp=${lib.escapeShellArg espMountPoint}
+      esp=${lib.escapeShellArg initrdEspMountPoint}
       entry_token=${lib.escapeShellArg (if cfg.entryToken == null then "" else cfg.entryToken)}
       credential_dir="$esp/loader/credentials"
 
