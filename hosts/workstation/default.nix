@@ -7,6 +7,7 @@
   # because this machine has UEFI Secure Boot, TPM 2.0, and a LUKS2 root.
   security.tpmLuks = {
     enable = true;
+    device = "/dev/disk/by-uuid/f898c355-b23c-438e-8520-30129cc9b925";
     entryToken = "nixos";
   };
 
