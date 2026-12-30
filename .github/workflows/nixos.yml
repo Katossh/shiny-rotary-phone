@@ -146,6 +146,46 @@ jobs:
             --accept-flake-config \
             --show-trace
 
+      - name: Validate and build TPM LUKS helpers
+        run: |
+          enabled="$(nix eval --raw \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.security.tpmLuks.enable" \
+            --apply 'value: if value then "true" else "false"' \
+            --no-update-lock-file \
+            --accept-flake-config)"
+          if [[ "$enabled" != "true" ]]; then
+            echo "TPM LUKS measured unlocking must be enabled on the encrypted workstation profile." >&2
+            exit 1
+          fi
+
+          crypttab_options="$(nix eval --json \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.boot.initrd.luks.devices.cryptroot.crypttabExtraOpts" \
+            --no-update-lock-file \
+            --accept-flake-config)"
+          python3 - "$crypttab_options" <<'PY'
+          import json
+          import sys
+
+          options = set(json.loads(sys.argv[1]))
+          required = {
+              "tpm2-device=auto",
+              "tpm2-pcrlock=/run/systemd/pcrlock.json",
+          }
+          missing = required - options
+          if missing:
+              raise SystemExit(f"Missing TPM initrd crypttab options: {sorted(missing)}")
+          print("The encrypted root uses TPM2 and the initrd PCR policy path.")
+          PY
+
+          tool_out="$(nix build \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.system.build.tpmLuksTool" \
+            --no-link --print-out-paths --no-update-lock-file --accept-flake-config)"
+          "$tool_out/bin/tpm-luks" --help
+
+          nix build \
+            "path:$GITHUB_WORKSPACE#nixosConfigurations.workstation.config.system.build.tpmLuksInitrdLoader" \
+            --no-link --no-update-lock-file --accept-flake-config
+
       - name: Build pinned Xray core
         run: |
           xray_version="$(nix eval --raw \
