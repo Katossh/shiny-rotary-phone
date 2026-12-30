@@ -9,36 +9,26 @@
 let
   cfg = config.security.tpmLuks;
 
-  luksMapperNames = builtins.attrNames config.boot.initrd.luks.devices;
-  mapperName =
-    if cfg.mapperName != null then
-      cfg.mapperName
-    else if builtins.length luksMapperNames == 1 then
-      builtins.head luksMapperNames
+  rootDevice = config.fileSystems."/".device or null;
+  rootMapperName =
+    if rootDevice != null && lib.hasPrefix "/dev/mapper/" rootDevice then
+      lib.removePrefix "/dev/mapper/" rootDevice
     else
       null;
-  rootLuks =
-    if mapperName != null && builtins.hasAttr mapperName config.boot.initrd.luks.devices then
-      config.boot.initrd.luks.devices.${mapperName}
-    else
-      null;
-
-  device =
-    if cfg.device != null then
-      cfg.device
-    else if rootLuks != null then
-      rootLuks.device
-    else
-      null;
+  mapperName = if cfg.mapperName != null then cfg.mapperName else rootMapperName;
+  device = cfg.device;
   espMountPoint = cfg.efiMountPoint;
+  espFilesystem = config.fileSystems.${espMountPoint} or null;
   initrdEspMountPoint = "/sysroot${espMountPoint}";
   espMountUnit = "${utils.escapeSystemdPath initrdEspMountPoint}.mount";
   efiAvailable = config.boot.loader.efi.canTouchEfiVariables;
+  espAvailable = espFilesystem != null && espFilesystem.fsType == "vfat";
   pcrlockConfigured =
     cfg.enable
     && device != null
     && mapperName != null
     && efiAvailable
+    && espAvailable
     && config.boot.initrd.enable
     && lib.versionAtLeast config.systemd.package.version "262"
     && (config.systemd.package.withTpm2Units or false)
@@ -387,9 +377,18 @@ in
         "tpm2-pcrlock=/run/systemd/pcrlock.json"
       ];
 
-      # Mount the ESP in the initrd so its policy credential is available
-      # before systemd-cryptsetup attempts to unlock the root volume.
-      fileSystems.${espMountPoint}.neededForBoot = true;
+      # Mount the ESP directly in the systemd initrd. This reads the
+      # existing filesystem definition but does not mutate fileSystems,
+      # avoiding module-system recursion.
+      boot.initrd.systemd.mounts = [
+        {
+          what = espFilesystem.device;
+          where = initrdEspMountPoint;
+          type = espFilesystem.fsType;
+          options = lib.concatStringsSep "," espFilesystem.options;
+          wantedBy = [ "cryptsetup-pre.target" ];
+        }
+      ];
 
       boot.initrd.systemd.storePaths = [ loadPolicy ];
       boot.initrd.systemd.services.tpm-luks-load-pcrlock = {
