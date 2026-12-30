@@ -245,10 +245,16 @@ let
           printf 'PCR 7 policy: not prepared\n'
         fi
 
-        if has_boot_credential; then
-          printf 'Initrd credential: present\n'
+        if systemctl is-active --quiet systemd-pcrlock-make-policy.service; then
+          printf 'PCR policy generation: successful this boot\n'
         else
-          printf 'Initrd credential: missing or ambiguous\n'
+          printf 'PCR policy generation: not successful this boot\n'
+        fi
+
+        if has_boot_credential; then
+          printf 'Initrd credential: present and decryptable\n'
+        else
+          printf 'Initrd credential: missing, invalid or ambiguous\n'
         fi
       }
 
@@ -261,8 +267,10 @@ let
           die "Secure Boot is not confirmed as enabled. No LUKS or TPM changes were made."
         "$pcrlock" is-supported 2>/dev/null | grep -qx yes ||
           die "This TPM does not support systemd-pcrlock. No changes were made."
+        systemctl is-active --quiet systemd-pcrlock-make-policy.service ||
+          die "The PCR policy was not generated successfully during this boot. Check 'sudo tpm-luks status' and the systemd-pcrlock service journal."
         has_pcr7_policy || die "The PCR 7 policy is not ready. Boot once with the LUKS password, then run 'sudo tpm-luks status' again."
-        has_boot_credential || die "The EFI PCR policy credential is missing or ambiguous. Check the EFI credential directory and security.tpmLuks.entryToken."
+        has_boot_credential || die "The EFI PCR policy credential is missing or invalid. Check the EFI credential directory and security.tpmLuks.entryToken."
         if has_tpm_token; then
           die "A systemd TPM2 token already exists. Inspect it with 'cryptsetup luksDump $device' before changing anything."
         fi
@@ -283,7 +291,10 @@ let
           printf 'No systemd TPM2 token is enrolled.\n'
           return 0
         fi
-        printf 'This removes TPM2 token slots only. Existing LUKS passphrases are not removed.\n'
+        printf 'First, verify the LUKS recovery passphrase without using TPM tokens.\n'
+        cryptsetup open --test-passphrase --disable-external-tokens --type luks2 "$device" ||
+          die "The LUKS passphrase did not validate; no TPM token was removed."
+        printf 'This removes TPM2 token slots only. The verified LUKS passphrase will remain available.\n'
         read -r -p 'Type REMOVE-TPM to continue: ' confirmation
         [[ "$confirmation" == REMOVE-TPM ]] || die "Cancelled."
         "$cryptenroll" --wipe-slot=tpm2 "$device"
