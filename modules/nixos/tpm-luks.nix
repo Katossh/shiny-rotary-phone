@@ -38,8 +38,10 @@ let
     && device != null
     && mapperName != null
     && espAvailable
+    && config.boot.initrd.enable
     && lib.versionAtLeast config.systemd.package.version "262"
-    && (config.systemd.package.withTpm2Units or false);
+    && (config.systemd.package.withTpm2Units or false)
+    && (config.boot.initrd.systemd.package.withTpm2Units or false);
 
   systemdPcrlock = "${config.systemd.package}/lib/systemd/systemd-pcrlock";
   systemdCryptenroll = "${config.systemd.package}/bin/systemd-cryptenroll";
