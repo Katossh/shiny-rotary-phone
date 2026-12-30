@@ -16,14 +16,31 @@ requires an administrator to unlock the existing LUKS volume locally.
 - A LUKS2 root volume and systemd-based initrd.
 - The EFI System Partition mounted at boot.loader.efi.efiSysMountPoint.
 
-The module is hardware-neutral and detects the root LUKS mapper from
-fileSystems."/".device and boot.initrd.luks.devices. If the layout cannot
-be inferred, set security.tpmLuks.device and security.tpmLuks.mapperName
-explicitly.
+The module is hardware-neutral. It detects the root mapper name from
+the root filesystem when it is mounted through /dev/mapper, and it uses the
+ESP definition already present in the host's fileSystems configuration. The
+encrypted block device is supplied explicitly through security.tpmLuks.device.
+That avoids guessing which disk to enroll and avoids depending on generated
+hardware-configuration internals.
 
-Machines without a usable TPM, Secure Boot, or the required TPM command do not
-receive an enrolled token. They continue to use the existing LUKS passphrase.
-BIOS-only systems cannot use this Secure Boot policy.
+For the usual single-LUKS-root layout, a host only needs:
+
+~~~nix
+security.tpmLuks = {
+  enable = true;
+  device = "/dev/disk/by-uuid/REPLACE-WITH-THIS-HOSTS-LUKS-UUID";
+};
+~~~
+
+Set security.tpmLuks.mapperName as well when the root filesystem is behind
+LVM, multiple device-mapper layers, or a non-standard mapper name. Set
+security.tpmLuks.efiMountPoint when the ESP is not mounted at the configured
+EFI system mount point.
+
+Machines without UEFI EFI-variable access, a declared ESP, systemd 262+ TPM2
+support, a TPM that supports PolicyAuthorizeNV, or a compatible LUKS2 root
+remain on ordinary passphrase boot. Enabling the optional module does not
+enroll a TPM key on unsupported machines, and it never removes the passphrase.
 
 ## Enable on a host
 
@@ -46,17 +63,18 @@ machine with more than one PCR policy credential, set the token explicitly:
 security.tpmLuks.entryToken = "nixos";
 ~~~
 
-For a non-standard encrypted-root layout, configure both values:
+For a non-standard encrypted-root layout, configure the mapper too:
 
 ~~~nix
 security.tpmLuks = {
   enable = true;
-  device = "/dev/disk/by-uuid/REPLACE-WITH-LUKS-UUID";
+  device = "/dev/disk/by-uuid/REPLACE-WITH-THIS-HOSTS-LUKS-UUID";
   mapperName = "cryptroot";
 };
 ~~~
 
-Do not copy a device UUID from another machine.
+Never copy another machine's LUKS UUID. The device path must identify the
+encrypted partition on the host where the configuration is activated.
 
 ## First-time setup
 
