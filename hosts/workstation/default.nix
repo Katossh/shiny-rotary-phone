@@ -3,6 +3,13 @@
 {
   networking.hostName = "workstation";
 
+  # TPM measured unlocking is optional on reusable hosts and enabled here only
+  # because this machine has UEFI Secure Boot, TPM 2.0, and a LUKS2 root.
+  security.tpmLuks = {
+    enable = true;
+    entryToken = "nixos";
+  };
+
   # Host-specific build parallelism: this workstation has 12 logical CPU
   # threads. Reusable Nix modules leave this at the Nix default.
   nix.settings.cores = 12;
@@ -51,6 +58,7 @@
     ../../modules/nixos/xray.nix
     ../../modules/nixos/nix.nix
     ../../modules/nixos/boot.nix
+    ../../modules/nixos/tpm-luks.nix
     ../../modules/nixos/scheduling.nix
     ../../modules/nixos/locale.nix
 
