@@ -59,7 +59,8 @@ let
     "--location=770"
     "--strict=yes"
     "--pcr=7"
-  ] ++ entryTokenArgument;
+  ]
+  ++ entryTokenArgument;
 
   loadPolicy = pkgs.writeShellApplication {
     name = "tpm-luks-load-pcrlock";
@@ -408,7 +409,8 @@ in
     environment.etc."pcrlock.d".source = staticMeasurements;
 
     systemd.services.systemd-pcrlock-secureboot-policy.unitConfig.ConditionSecurity = "uefi-secureboot";
-    systemd.services.systemd-pcrlock-secureboot-authority.unitConfig.ConditionSecurity = "uefi-secureboot";
+    systemd.services.systemd-pcrlock-secureboot-authority.unitConfig.ConditionSecurity =
+      "uefi-secureboot";
 
     systemd.targets.sysinit.wants = [
       "systemd-pcrlock-secureboot-policy.service"
@@ -426,7 +428,10 @@ in
       unitConfig.ConditionSecurity = "uefi-secureboot";
       serviceConfig = {
         ExecCondition = "${pcrlockSupported}";
-        ExecStart = [ "" (lib.escapeShellArgs makePolicyArguments) ];
+        ExecStart = [
+          ""
+          (lib.escapeShellArgs makePolicyArguments)
+        ];
       };
     };
   };
