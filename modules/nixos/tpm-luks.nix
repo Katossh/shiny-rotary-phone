@@ -358,6 +358,8 @@ in
     ];
 
     environment.systemPackages = [ tpmLuks ];
+    system.build.tpmLuksTool = tpmLuks;
+    system.build.tpmLuksInitrdLoader = loadPolicy;
 
     boot.initrd.systemd.enable = true;
     boot.initrd.systemd.tpm2.enable = true;
