@@ -9,13 +9,14 @@
 let
   cfg = config.security.tpmLuks;
 
-  rootDevice = config.fileSystems."/".device or null;
-  rootMapperName =
-    if rootDevice != null && lib.hasPrefix "/dev/mapper/" rootDevice then
-      lib.removePrefix "/dev/mapper/" rootDevice
+  luksMapperNames = builtins.attrNames config.boot.initrd.luks.devices;
+  mapperName =
+    if cfg.mapperName != null then
+      cfg.mapperName
+    else if builtins.length luksMapperNames == 1 then
+      builtins.head luksMapperNames
     else
       null;
-  mapperName = if cfg.mapperName != null then cfg.mapperName else rootMapperName;
   rootLuks =
     if mapperName != null && builtins.hasAttr mapperName config.boot.initrd.luks.devices then
       config.boot.initrd.luks.devices.${mapperName}
@@ -32,13 +33,12 @@ let
   espMountPoint = cfg.efiMountPoint;
   initrdEspMountPoint = "/sysroot${espMountPoint}";
   espMountUnit = "${utils.escapeSystemdPath initrdEspMountPoint}.mount";
-  espFilesystem = config.fileSystems.${espMountPoint} or null;
-  espAvailable = espFilesystem != null && espFilesystem.fsType == "vfat";
+  efiAvailable = config.boot.loader.efi.canTouchEfiVariables;
   pcrlockConfigured =
     cfg.enable
     && device != null
     && mapperName != null
-    && espAvailable
+    && efiAvailable
     && config.boot.initrd.enable
     && lib.versionAtLeast config.systemd.package.version "262"
     && (config.systemd.package.withTpm2Units or false)
