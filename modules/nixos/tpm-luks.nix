@@ -15,9 +15,10 @@ let
       lib.removePrefix "/dev/mapper/" rootDevice
     else
       null;
+  mapperName = if cfg.mapperName != null then cfg.mapperName else rootMapperName;
   rootLuks =
-    if rootMapperName != null && builtins.hasAttr rootMapperName config.boot.initrd.luks.devices then
-      config.boot.initrd.luks.devices.${rootMapperName}
+    if mapperName != null && builtins.hasAttr mapperName config.boot.initrd.luks.devices then
+      config.boot.initrd.luks.devices.${mapperName}
     else
       null;
 
@@ -28,9 +29,17 @@ let
       rootLuks.device
     else
       null;
-  mapperName = if cfg.mapperName != null then cfg.mapperName else rootMapperName;
   espMountPoint = cfg.efiMountPoint;
   espMountUnit = "${utils.escapeSystemdPath espMountPoint}.mount";
+  espFilesystem = config.fileSystems.${espMountPoint} or null;
+  espAvailable = espFilesystem != null && espFilesystem.fsType == "vfat";
+  pcrlockConfigured =
+    cfg.enable
+    && device != null
+    && mapperName != null
+    && espAvailable
+    && lib.versionAtLeast config.systemd.package.version "262"
+    && (config.systemd.package.withTpm2Units or false);
 
   systemdPcrlock = "${config.systemd.package}/lib/systemd/systemd-pcrlock";
   systemdCryptenroll = "${config.systemd.package}/bin/systemd-cryptenroll";
@@ -346,93 +355,78 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = device != null && mapperName != null;
-        message = ''
-          security.tpmLuks.enable requires an encrypted root mapper. Configure
-          security.tpmLuks.device and security.tpmLuks.mapperName when automatic
-          root LUKS detection is not possible.
-        '';
-      }
-      {
-        assertion = builtins.hasAttr espMountPoint config.fileSystems;
-        message = "security.tpmLuks.efiMountPoint must refer to a declared fileSystems mount.";
-      }
-      {
-        assertion = lib.versionAtLeast config.systemd.package.version "262";
-        message = "security.tpmLuks requires systemd 262 or later for strict systemd-pcrlock policies.";
-      }
-      {
-        assertion = config.systemd.package.withTpm2Units;
-        message = "security.tpmLuks requires a systemd package built with TPM2 units.";
-      }
-    ];
+  config = lib.mkMerge [
+    (lib.mkIf cfg.enable {
+      environment.systemPackages = [ tpmLuks ];
+      system.build.tpmLuksTool = tpmLuks;
+    })
 
-    environment.systemPackages = [ tpmLuks ];
-    system.build.tpmLuksTool = tpmLuks;
-    system.build.tpmLuksInitrdLoader = loadPolicy;
+    # Machines without an encrypted root, a FAT EFI partition, TPM-enabled
+    # systemd, or systemd-pcrlock support retain ordinary passphrase boot.
+    (lib.mkIf pcrlockConfigured {
+      system.build.tpmLuksInitrdLoader = loadPolicy;
 
-    boot.initrd.systemd.enable = true;
-    boot.initrd.systemd.tpm2.enable = true;
-    boot.initrd.luks.devices.${mapperName}.crypttabExtraOpts = lib.mkAfter [
-      "tpm2-device=auto"
-      "tpm2-pcrlock=/run/systemd/pcrlock.json"
-    ];
+      boot.initrd.systemd.enable = true;
+      boot.initrd.systemd.tpm2.enable = true;
+      boot.initrd.luks.devices.${mapperName}.crypttabExtraOpts = lib.mkAfter [
+        "tpm2-device=auto"
+        "tpm2-pcrlock=/run/systemd/pcrlock.json"
+      ];
 
-    # Mount the ESP in the initrd so its policy credential is available
-    # before systemd-cryptsetup attempts to unlock the root volume.
-    fileSystems.${espMountPoint}.neededForBoot = true;
+      # Mount the ESP in the initrd so its policy credential is available
+      # before systemd-cryptsetup attempts to unlock the root volume.
+      fileSystems.${espMountPoint}.neededForBoot = true;
 
-    boot.initrd.systemd.storePaths = [ loadPolicy ];
-    boot.initrd.systemd.services.tpm-luks-load-pcrlock = {
-      description = "Load the systemd PCR policy credential before unlocking the root volume";
-      wantedBy = [ "cryptsetup-pre.target" ];
-      before = [ "cryptsetup-pre.target" ];
-      requires = [ espMountUnit ];
-      after = [ espMountUnit ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = "${loadPolicy}/bin/tpm-luks-load-pcrlock";
+      boot.initrd.systemd.storePaths = [ loadPolicy ];
+      boot.initrd.systemd.services.tpm-luks-load-pcrlock = {
+        description = "Load the systemd PCR policy credential before unlocking the root volume";
+        wantedBy = [ "cryptsetup-pre.target" ];
+        before = [ "cryptsetup-pre.target" ];
+        requires = [ espMountUnit ];
+        after = [ espMountUnit ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${loadPolicy}/bin/tpm-luks-load-pcrlock";
+        };
       };
-    };
 
-    systemd.tpm2.enable = true;
-    systemd.additionalUpstreamSystemUnits = [
-      "systemd-pcrlock-make-policy.service"
-      "systemd-pcrlock-secureboot-policy.service"
-      "systemd-pcrlock-secureboot-authority.service"
-    ];
-
-    # Limine/firmware measurements require the Secure Boot separator component.
-    environment.etc."pcrlock.d".source = staticMeasurements;
-
-    systemd.services.systemd-pcrlock-secureboot-policy.unitConfig.ConditionSecurity = "uefi-secureboot";
-    systemd.services.systemd-pcrlock-secureboot-authority.unitConfig.ConditionSecurity =
-      "uefi-secureboot";
-
-    systemd.targets.sysinit.wants = [
-      "systemd-pcrlock-secureboot-policy.service"
-      "systemd-pcrlock-secureboot-authority.service"
-    ];
-
-    systemd.services.systemd-pcrlock-make-policy = {
-      wantedBy = [ "sysinit.target" ];
-      after = [
-        "local-fs.target"
+      systemd.tpm2.enable = true;
+      systemd.additionalUpstreamSystemUnits = [
+        "systemd-pcrlock-make-policy.service"
         "systemd-pcrlock-secureboot-policy.service"
         "systemd-pcrlock-secureboot-authority.service"
       ];
-      environment.SYSTEMD_ESP_PATH = espMountPoint;
-      unitConfig.ConditionSecurity = "uefi-secureboot";
-      serviceConfig = {
-        ExecCondition = "${pcrlockSupported}";
-        ExecStart = [
-          ""
-          (lib.escapeShellArgs makePolicyArguments)
+
+      # Limine/firmware measurements require the Secure Boot separator component.
+      environment.etc."pcrlock.d".source = staticMeasurements;
+
+      systemd.services.systemd-pcrlock-secureboot-policy.unitConfig.ConditionSecurity =
+        "uefi-secureboot";
+      systemd.services.systemd-pcrlock-secureboot-authority.unitConfig.ConditionSecurity =
+        "uefi-secureboot";
+
+      systemd.targets.sysinit.wants = [
+        "systemd-pcrlock-secureboot-policy.service"
+        "systemd-pcrlock-secureboot-authority.service"
+      ];
+
+      systemd.services.systemd-pcrlock-make-policy = {
+        wantedBy = [ "sysinit.target" ];
+        after = [
+          "local-fs.target"
+          "systemd-pcrlock-secureboot-policy.service"
+          "systemd-pcrlock-secureboot-authority.service"
         ];
+        environment.SYSTEMD_ESP_PATH = espMountPoint;
+        unitConfig.ConditionSecurity = "uefi-secureboot";
+        serviceConfig = {
+          ExecCondition = "${pcrlockSupported}";
+          ExecStart = [
+            ""
+            (lib.escapeShellArgs makePolicyArguments)
+          ];
+        };
       };
-    };
-  };
+    })
+  ];
 }
