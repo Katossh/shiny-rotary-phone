@@ -99,7 +99,7 @@ let
       credential_name="$(basename "$credential" .cred)"
       install -d -m 0700 /run/systemd
 
-      if ! systemd-creds decrypt --name="$credential_name" "$credential" /run/systemd/pcrlock.json; then
+      if ! systemd-creds decrypt --allow-null --name="$credential_name" "$credential" /run/systemd/pcrlock.json; then
         rm -f /run/systemd/pcrlock.json
         printf 'TPM-LUKS: could not decrypt the PCR policy credential; password unlock remains available.\n' >&2
         exit 0
@@ -166,14 +166,26 @@ let
           jq -e 'any(.pcrValues[]?; .pcr == 7)' "$policy" >/dev/null
       }
 
-      has_boot_credential() {
+      get_boot_credential() {
         if [[ -n "$entry_token" ]]; then
-          [[ -r "$credential_dir/pcrlock.$entry_token.cred" ]]
-        else
-          local count
-          count="$(find "$credential_dir" -maxdepth 1 -type f -name 'pcrlock.*.cred' -print 2>/dev/null | grep -c . || true)"
-          [[ "$count" == 1 ]]
+          printf '%s\\n' "$credential_dir/pcrlock.$entry_token.cred"
+          return 0
         fi
+
+        local count matches
+        matches="$(find "$credential_dir" -maxdepth 1 -type f -name 'pcrlock.*.cred' -print 2>/dev/null || true)"
+        count="$(printf '%s\\n' "$matches" | grep -c . || true)"
+        [[ "$count" == 1 ]] || return 1
+        printf '%s\\n' "$matches"
+      }
+
+      has_boot_credential() {
+        local credential credential_name
+        credential="$(get_boot_credential)" || return 1
+        [[ -r "$credential" ]] || return 1
+        credential_name="$(basename "$credential" .cred)"
+        systemd-creds decrypt --allow-null --name="$credential_name" "$credential" - |
+          jq -e 'any(.pcrValues[]?; .pcr == 7)' >/dev/null
       }
 
       show_status() {
